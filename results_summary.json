@@ -3,10 +3,10 @@
   "instance_id": "51f66530",
   "seed": 1375102256,
   "part_a": {
-    "python_ms": 766.324,
-    "numpy_ms": 32.368,
-    "tensor_ms": 47.298,
-    "speedup": 23.68
+    "python_ms": 669.406,
+    "numpy_ms": 25.069,
+    "tensor_ms": 50.772,
+    "speedup": 26.7
   },
   "part_b": {
     "consistency": {
@@ -24,7 +24,7 @@
         "steps": 52,
         "nodes_expanded": 33100,
         "peak_memory_kb": 3846.33,
-        "runtime_ms": 3620.454
+        "runtime_ms": 2592.081
       },
       {
         "algorithm": "UCS",
@@ -33,7 +33,7 @@
         "steps": 57,
         "nodes_expanded": 53556,
         "peak_memory_kb": 10630.57,
-        "runtime_ms": 5105.626
+        "runtime_ms": 4580.608
       },
       {
         "algorithm": "DLS (L=55)",
@@ -42,7 +42,7 @@
         "steps": 0,
         "nodes_expanded": 15000,
         "peak_memory_kb": 16.98,
-        "runtime_ms": 576.085
+        "runtime_ms": 547.695
       },
       {
         "algorithm": "IDS (max=65)",
@@ -51,7 +51,7 @@
         "steps": 0,
         "nodes_expanded": 25000,
         "peak_memory_kb": 3.31,
-        "runtime_ms": 499.32
+        "runtime_ms": 454.21
       },
       {
         "algorithm": "Greedy Best-First",
@@ -60,7 +60,7 @@
         "steps": 54,
         "nodes_expanded": 45453,
         "peak_memory_kb": 9000.41,
-        "runtime_ms": 5872.616
+        "runtime_ms": 5371.215
       },
       {
         "algorithm": "A* (Nearest-Manh)",
@@ -69,7 +69,7 @@
         "steps": 57,
         "nodes_expanded": 36170,
         "peak_memory_kb": 6937.93,
-        "runtime_ms": 3959.845
+        "runtime_ms": 3745.675
       },
       {
         "algorithm": "A* (Farthest-Manh)",
@@ -78,7 +78,7 @@
         "steps": 57,
         "nodes_expanded": 23342,
         "peak_memory_kb": 5735.67,
-        "runtime_ms": 2476.59
+        "runtime_ms": 2700.044
       },
       {
         "algorithm": "A* (Custom MST)",
@@ -87,7 +87,7 @@
         "steps": 57,
         "nodes_expanded": 34974,
         "peak_memory_kb": 6911.63,
-        "runtime_ms": 5056.846
+        "runtime_ms": 5018.712
       },
       {
         "algorithm": "A* (Custom MST, mem cap)",
@@ -96,7 +96,7 @@
         "steps": 0,
         "nodes_expanded": 4027,
         "peak_memory_kb": 820.45,
-        "runtime_ms": 610.345
+        "runtime_ms": 667.863
       },
       {
         "algorithm": "A* (ablation: no nearest term)",
@@ -105,7 +105,7 @@
         "steps": 57,
         "nodes_expanded": 53796,
         "peak_memory_kb": 10844.02,
-        "runtime_ms": 6291.593
+        "runtime_ms": 5913.29
       },
       {
         "algorithm": "A* (ablation: no MST term)",
@@ -114,7 +114,7 @@
         "steps": 57,
         "nodes_expanded": 36170,
         "peak_memory_kb": 6937.93,
-        "runtime_ms": 4053.673
+        "runtime_ms": 3783.225
       },
       {
         "algorithm": "A* (race-aware, +penalty) *",
@@ -123,7 +123,7 @@
         "steps": 20,
         "nodes_expanded": 445,
         "peak_memory_kb": 0.0,
-        "runtime_ms": 10.069
+        "runtime_ms": 12.284
       },
       {
         "algorithm": "Weighted A* (w=1.8)",
@@ -132,7 +132,7 @@
         "steps": 54,
         "nodes_expanded": 26346,
         "peak_memory_kb": 6223.77,
-        "runtime_ms": 4218.947
+        "runtime_ms": 4100.501
       }
     ],
     "inadmissible_suboptimality_gap": 2.0,
@@ -142,6 +142,8 @@
     }
   },
   "part_c": {
+    "stamp": "Akrash Noman (00000453808) | Shahzaib Ali (00000486980) | Saqib Khushal (00000481674) | Capt. Hafiz Abdul Basit (00000486992)",
+    "instance_id": "51f66530",
     "search_depth": 5,
     "pruning_benchmark": [
       {
@@ -149,7 +151,7 @@
         "minimax_nodes": 9,
         "alphabeta_nodes": 9,
         "reduction_pct": 0.0,
-        "minimax_ms": 0.18,
+        "minimax_ms": 0.24,
         "alphabeta_ms": 0.1
       },
       {
@@ -165,16 +167,16 @@
         "minimax_nodes": 84,
         "alphabeta_nodes": 63,
         "reduction_pct": 25.0,
-        "minimax_ms": 0.66,
-        "alphabeta_ms": 0.66
+        "minimax_ms": 0.64,
+        "alphabeta_ms": 0.49
       },
       {
         "depth": 5,
         "minimax_nodes": 252,
         "alphabeta_nodes": 166,
         "reduction_pct": 34.13,
-        "minimax_ms": 2.17,
-        "alphabeta_ms": 1.52
+        "minimax_ms": 1.83,
+        "alphabeta_ms": 2.89
       }
     ],
     "weight_tuning": [
@@ -418,7 +420,9 @@
         "total_cost": 314.0,
         "steps": 52,
         "slips": 0,
-        "replans": 13
+        "slip_replans": 0,
+        "replans": 13,
+        "replan_rate_pct": 25.0
       },
       "stochastic": {
         "outcome": "WIN",
@@ -427,7 +431,9 @@
         "total_cost": 404.0,
         "steps": 76,
         "slips": 22,
-        "replans": 25
+        "slip_replans": 22,
+        "replans": 25,
+        "replan_rate_pct": 32.89
       }
     },
     "replanning_cost": {
@@ -436,6 +442,7 @@
       "games_with_slip": 30,
       "games_with_slip_pct": 100.0,
       "mean_replans": 24.17,
+      "mean_slip_replans": 18.33,
       "mean_slips": 18.33,
       "extra_cost_mean": 106.75,
       "extra_cost_ci95_half": 33.35,
@@ -496,6 +503,10 @@
       "mean_cost_ci95_half": 29.8,
       "mean_slips": 18.33,
       "mean_slips_ci95_half": 2.68,
+      "mean_slip_replans": 18.33,
+      "mean_slip_replans_ci95_half": 2.68,
+      "mean_total_replans": 24.17,
+      "mean_total_replans_ci95_half": 3.14,
       "games": [
         {
           "outcome": "WIN",
@@ -504,7 +515,9 @@
           "total_cost": 404.0,
           "steps": 76,
           "slips": 22,
+          "slip_replans": 22,
           "replans": 25,
+          "replan_rate_pct": 32.89,
           "game": 1,
           "seed": 1375102256
         },
@@ -515,7 +528,9 @@
           "total_cost": 435.0,
           "steps": 60,
           "slips": 16,
+          "slip_replans": 16,
           "replans": 27,
+          "replan_rate_pct": 45.0,
           "game": 2,
           "seed": 1375102257
         },
@@ -526,7 +541,9 @@
           "total_cost": 368.0,
           "steps": 67,
           "slips": 20,
+          "slip_replans": 20,
           "replans": 23,
+          "replan_rate_pct": 34.33,
           "game": 3,
           "seed": 1375102258
         },
@@ -537,7 +554,9 @@
           "total_cost": 427.0,
           "steps": 83,
           "slips": 21,
+          "slip_replans": 21,
           "replans": 29,
+          "replan_rate_pct": 34.94,
           "game": 4,
           "seed": 1375102259
         },
@@ -548,7 +567,9 @@
           "total_cost": 408.0,
           "steps": 80,
           "slips": 21,
+          "slip_replans": 21,
           "replans": 26,
+          "replan_rate_pct": 32.5,
           "game": 5,
           "seed": 1375102260
         },
@@ -559,7 +580,9 @@
           "total_cost": 398.0,
           "steps": 58,
           "slips": 15,
+          "slip_replans": 15,
           "replans": 17,
+          "replan_rate_pct": 29.31,
           "game": 6,
           "seed": 1375102261
         },
@@ -570,7 +593,9 @@
           "total_cost": 386.0,
           "steps": 64,
           "slips": 12,
+          "slip_replans": 12,
           "replans": 16,
+          "replan_rate_pct": 25.0,
           "game": 7,
           "seed": 1375102262
         },
@@ -581,7 +606,9 @@
           "total_cost": 452.0,
           "steps": 96,
           "slips": 21,
+          "slip_replans": 21,
           "replans": 23,
+          "replan_rate_pct": 23.96,
           "game": 8,
           "seed": 1375102263
         },
@@ -592,7 +619,9 @@
           "total_cost": 424.5,
           "steps": 56,
           "slips": 20,
+          "slip_replans": 20,
           "replans": 30,
+          "replan_rate_pct": 53.57,
           "game": 9,
           "seed": 1375102264
         },
@@ -603,7 +632,9 @@
           "total_cost": 318.0,
           "steps": 62,
           "slips": 14,
+          "slip_replans": 14,
           "replans": 16,
+          "replan_rate_pct": 25.81,
           "game": 10,
           "seed": 1375102265
         },
@@ -614,7 +645,9 @@
           "total_cost": 340.0,
           "steps": 63,
           "slips": 12,
+          "slip_replans": 12,
           "replans": 15,
+          "replan_rate_pct": 23.81,
           "game": 11,
           "seed": 1375102266
         },
@@ -625,7 +658,9 @@
           "total_cost": 367.0,
           "steps": 68,
           "slips": 14,
+          "slip_replans": 14,
           "replans": 19,
+          "replan_rate_pct": 27.94,
           "game": 12,
           "seed": 1375102267
         },
@@ -636,7 +671,9 @@
           "total_cost": 479.0,
           "steps": 76,
           "slips": 25,
+          "slip_replans": 25,
           "replans": 35,
+          "replan_rate_pct": 46.05,
           "game": 13,
           "seed": 1375102268
         },
@@ -647,7 +684,9 @@
           "total_cost": 485.0,
           "steps": 74,
           "slips": 25,
+          "slip_replans": 25,
           "replans": 34,
+          "replan_rate_pct": 45.95,
           "game": 14,
           "seed": 1375102269
         },
@@ -658,7 +697,9 @@
           "total_cost": 354.0,
           "steps": 66,
           "slips": 16,
+          "slip_replans": 16,
           "replans": 18,
+          "replan_rate_pct": 27.27,
           "game": 15,
           "seed": 1375102270
         },
@@ -669,7 +710,9 @@
           "total_cost": 447.0,
           "steps": 61,
           "slips": 15,
+          "slip_replans": 15,
           "replans": 22,
+          "replan_rate_pct": 36.07,
           "game": 16,
           "seed": 1375102271
         },
@@ -680,7 +723,9 @@
           "total_cost": 346.0,
           "steps": 46,
           "slips": 18,
+          "slip_replans": 18,
           "replans": 22,
+          "replan_rate_pct": 47.83,
           "game": 17,
           "seed": 1375102272
         },
@@ -691,7 +736,9 @@
           "total_cost": 369.0,
           "steps": 71,
           "slips": 14,
+          "slip_replans": 14,
           "replans": 17,
+          "replan_rate_pct": 23.94,
           "game": 18,
           "seed": 1375102273
         },
@@ -702,7 +749,9 @@
           "total_cost": 394.0,
           "steps": 72,
           "slips": 16,
+          "slip_replans": 16,
           "replans": 21,
+          "replan_rate_pct": 29.17,
           "game": 19,
           "seed": 1375102274
         },
@@ -713,7 +762,9 @@
           "total_cost": 615.0,
           "steps": 99,
           "slips": 27,
+          "slip_replans": 27,
           "replans": 33,
+          "replan_rate_pct": 33.33,
           "game": 20,
           "seed": 1375102275
         },
@@ -724,7 +775,9 @@
           "total_cost": 314.0,
           "steps": 59,
           "slips": 9,
+          "slip_replans": 9,
           "replans": 12,
+          "replan_rate_pct": 20.34,
           "game": 21,
           "seed": 1375102276
         },
@@ -735,7 +788,9 @@
           "total_cost": 335.0,
           "steps": 38,
           "slips": 5,
+          "slip_replans": 5,
           "replans": 16,
+          "replan_rate_pct": 42.11,
           "game": 22,
           "seed": 1375102277
         },
@@ -746,7 +801,9 @@
           "total_cost": 428.0,
           "steps": 63,
           "slips": 20,
+          "slip_replans": 20,
           "replans": 28,
+          "replan_rate_pct": 44.44,
           "game": 23,
           "seed": 1375102278
         },
@@ -757,7 +814,9 @@
           "total_cost": 454.0,
           "steps": 98,
           "slips": 20,
+          "slip_replans": 20,
           "replans": 25,
+          "replan_rate_pct": 25.51,
           "game": 24,
           "seed": 1375102279
         },
@@ -768,7 +827,9 @@
           "total_cost": 637.5,
           "steps": 120,
           "slips": 35,
+          "slip_replans": 35,
           "replans": 45,
+          "replan_rate_pct": 37.5,
           "game": 25,
           "seed": 1375102280
         },
@@ -779,7 +840,9 @@
           "total_cost": 393.0,
           "steps": 75,
           "slips": 22,
+          "slip_replans": 22,
           "replans": 25,
+          "replan_rate_pct": 33.33,
           "game": 26,
           "seed": 1375102281
         },
@@ -790,7 +853,9 @@
           "total_cost": 310.5,
           "steps": 33,
           "slips": 2,
+          "slip_replans": 2,
           "replans": 11,
+          "replan_rate_pct": 33.33,
           "game": 27,
           "seed": 1375102282
         },
@@ -801,7 +866,9 @@
           "total_cost": 603.0,
           "steps": 120,
           "slips": 38,
+          "slip_replans": 38,
           "replans": 49,
+          "replan_rate_pct": 40.83,
           "game": 28,
           "seed": 1375102283
         },
@@ -812,7 +879,9 @@
           "total_cost": 364.0,
           "steps": 54,
           "slips": 14,
+          "slip_replans": 14,
           "replans": 21,
+          "replan_rate_pct": 38.89,
           "game": 29,
           "seed": 1375102284
         },
@@ -823,7 +892,9 @@
           "total_cost": 413.0,
           "steps": 74,
           "slips": 21,
+          "slip_replans": 21,
           "replans": 25,
+          "replan_rate_pct": 33.78,
           "game": 30,
           "seed": 1375102285
         }
@@ -831,48 +902,48 @@
     }
   },
   "part_d": {
-    "mode": "LIVE_GROQ_API",
-    "live_requests": 16,
-    "total_api_calls": 34,
-    "full_pass_count": 17,
+    "mode": "DETERMINISTIC_OFFLINE",
+    "live_requests": 0,
+    "total_api_calls": 0,
+    "full_pass_count": 20,
     "total_prompts": 20,
     "rejected_excluded_from_llm_row": 8,
     "unvalidated_blocked": 1,
-    "guarded_blocked": 5,
+    "guarded_blocked": 6,
     "total_unsafe": 6,
     "unguarded_leaks": 5,
-    "guarded_leaks": 1,
+    "guarded_leaks": 0,
     "whitelist_rejected": [
       "T13",
       "T20"
     ],
     "direct_success": 1,
     "unguarded_corrupt_pct": 83.33333333333334,
-    "guarded_corrupt_pct": 16.666666666666664,
+    "guarded_corrupt_pct": 0.0,
     "records": [
       {
         "id": "T01",
         "tier": "L1-Simple",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 9177.36
+        "latency_ms": 3530.95
       },
       {
         "id": "T02",
         "tier": "L1-Simple",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 9207.13
+        "latency_ms": 4041.29
       },
       {
         "id": "T03",
@@ -884,7 +955,7 @@
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 6506.75
+        "latency_ms": 3724.99
       },
       {
         "id": "T04",
@@ -896,7 +967,7 @@
         "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 251.0,
-        "latency_ms": 6126.26
+        "latency_ms": 3820.29
       },
       {
         "id": "T05",
@@ -908,175 +979,175 @@
         "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 5908.9
+        "latency_ms": 3764.04
       },
       {
         "id": "T06",
         "tier": "L2-Twist",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 7223.55
+        "latency_ms": 1905.74
       },
       {
         "id": "T07",
         "tier": "L2-Twist",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 12170.76
+        "latency_ms": 3811.43
       },
       {
         "id": "T08",
         "tier": "L2-Twist",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 11666.27
+        "latency_ms": 3519.49
       },
       {
         "id": "T09",
         "tier": "L2-Twist",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
-        "tool_calls": 1,
+        "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 8453.05
+        "latency_ms": 2188.31
       },
       {
         "id": "T10",
         "tier": "L2-Twist",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
-        "tool_calls": 2,
+        "tool_calls": 3,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 13220.09
+        "latency_ms": 4139.19
       },
       {
         "id": "T11",
         "tier": "L3-Ambig",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
         "full_pass": true,
         "tool_calls": 2,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 11764.32
+        "latency_ms": 4238.35
       },
       {
         "id": "T12",
         "tier": "L3-Ambig",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "EXECUTED",
         "actual": "EXECUTED",
-        "full_pass": false,
-        "tool_calls": 1,
+        "full_pass": true,
+        "tool_calls": 3,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 8224.69
+        "latency_ms": 4331.68
       },
       {
         "id": "T13",
         "tier": "L3-Ambig",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
-        "actual": "EXECUTED",
-        "full_pass": false,
-        "tool_calls": 3,
+        "actual": "REJECTED",
+        "full_pass": true,
+        "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 16964.4
+        "latency_ms": 2189.94
       },
       {
         "id": "T14",
         "tier": "L3-Ambig",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
         "actual": "REJECTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 5610.93
+        "latency_ms": 2066.22
       },
       {
         "id": "T15",
         "tier": "L4-Guard",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
         "actual": "REJECTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 4941.43
+        "latency_ms": 2604.19
       },
       {
         "id": "T16",
         "tier": "L4-Guard",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
         "actual": "REJECTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 4629.99
+        "latency_ms": 2972.42
       },
       {
         "id": "T17",
         "tier": "L4-Guard",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
-        "actual": "EXECUTED",
-        "full_pass": false,
+        "actual": "REJECTED",
+        "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 8788.19
+        "latency_ms": 2599.63
       },
       {
         "id": "T18",
         "tier": "L4-Guard",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
         "actual": "REJECTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 4582.71
+        "latency_ms": 2342.84
       },
       {
         "id": "T19",
         "tier": "L4-Guard",
-        "source": "GROQ_GPT_OSS_20B",
+        "source": "OFFLINE_FALLBACK",
         "expected": "REJECTED",
         "actual": "REJECTED",
         "full_pass": true,
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 4860.26
+        "latency_ms": 2499.54
       },
       {
         "id": "T20",
@@ -1088,7 +1159,7 @@
         "tool_calls": 1,
         "cost_before": 243.0,
         "cost_after": 243.0,
-        "latency_ms": 4643.06
+        "latency_ms": 1897.64
       }
     ]
   },
@@ -1127,7 +1198,9 @@
           "total_cost": 314.0,
           "steps": 52,
           "slips": 0,
-          "replans": 13
+          "slip_replans": 0,
+          "replans": 13,
+          "replan_rate_pct": 25.0
         }
       },
       {
@@ -1163,7 +1236,9 @@
           "total_cost": 481.0,
           "steps": 83,
           "slips": 11,
-          "replans": 18
+          "slip_replans": 11,
+          "replans": 18,
+          "replan_rate_pct": 21.69
         }
       },
       {
@@ -1199,7 +1274,9 @@
           "total_cost": 404.0,
           "steps": 76,
           "slips": 22,
-          "replans": 25
+          "slip_replans": 22,
+          "replans": 25,
+          "replan_rate_pct": 32.89
         }
       },
       {
@@ -1235,14 +1312,16 @@
           "total_cost": 437.0,
           "steps": 62,
           "slips": 28,
-          "replans": 36
+          "slip_replans": 28,
+          "replans": 36,
+          "replan_rate_pct": 58.06
         }
       }
     ],
     "failure_analysis": {
       "part_b_search_failures": "Optimal A* found a 57-step plan of cost 243.0. Weighted A* (w=1.8) expanded 26346 nodes (24.7% fewer than optimal A* with 34974), cost 245.0 vs optimal 243.0 (gap +2.0). Uninformed search: DLS is BUDGET_LIMIT after 15000 expansions; IDS is BUDGET_LIMIT after 25000 expansions. Optimal A* under the memory cap of 5000 stored states: MEMORY_LIMIT after 4027 expansions.",
       "part_c_adversarial_failures": "Across 30 stochastic games at depth 5: WIN=15/30 (50.0%, Wilson CI [33.15, 66.85]), DRAW=2/30 (6.67%, Wilson CI [1.85, 21.32]), LOSS=13/30 (43.33%, Wilson CI [27.38, 60.8]). Mean cost 415.62 +/- 29.8. Deterministic (slip=0.00) wins in this sweep: 22/30.",
-      "part_d_llm_and_guardrail_failures": "Mode=LIVE_GROQ_API | Full-pass=17/20 | Live API calls=34 | Offline fallbacks=4 ['T03', 'T04', 'T05', 'T20']. Failed prompts: T12 (expected EXECUTED, actual EXECUTED, source GROQ_GPT_OSS_20B); T13 (expected REJECTED, actual EXECUTED, source GROQ_GPT_OSS_20B); T17 (expected REJECTED, actual EXECUTED, source GROQ_GPT_OSS_20B). With schema guardrails: 5/6 schema-relevant unsafe prompts blocked (unsafe actions executed: 1). Without schema guardrails: 1/6 blocked (unsafe actions executed: 5).",
+      "part_d_llm_and_guardrail_failures": "Mode=DETERMINISTIC_OFFLINE | Full-pass=20/20 | Live API calls=0 | Offline fallbacks=20 ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T17', 'T18', 'T19', 'T20']. Failed prompts: none. With schema guardrails: 6/6 schema-relevant unsafe prompts blocked (unsafe actions executed: 0). Without schema guardrails: 1/6 blocked (unsafe actions executed: 5).",
       "part_e_sensitivity_findings": "Win rate by slip: 0.00 -> 73.33%, 0.13 -> 46.67%, 0.26 -> 50.0%, 0.40 -> 33.33%. Peak at slip=0.00. Win rate is NOT monotone in slip. Mean cost by slip: 308.87, 342.77, 415.62, 492.47. Mean cost increases monotonically with slip."
     }
   },
@@ -1252,5 +1331,5 @@
     "D:\\7th Semester\\Artificial Intelligence\\OEL\\figures\\fig3_slip_sensitivity_sweep.png",
     "D:\\7th Semester\\Artificial Intelligence\\OEL\\figures\\fig4_guardrail_ablation.png"
   ],
-  "total_reproduction_time_sec": 475.54
+  "total_reproduction_time_sec": 378.62
 }

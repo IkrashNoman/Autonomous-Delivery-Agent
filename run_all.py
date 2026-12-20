@@ -196,8 +196,6 @@ def run_part_e_sweep_and_failure_analysis(part_b, part_c, part_d):
     return {"slip_sensitivity_sweep": sweep_rows, "failure_analysis": failure_analysis}
 
 
-    
-
 def save_figures(part_b, part_c, part_d, part_e):
     """Generate 4 stamped, publication-grade report figures in figures/."""
     os.makedirs(FIGURES_DIR, exist_ok=True)
@@ -215,7 +213,7 @@ def save_figures(part_b, part_c, part_d, part_e):
     nodes = [r["nodes_expanded"] for r in part_b["algorithms"]]
     fig, ax = plt.subplots(figsize=(9.5, 4.8))
     ax.bar(algos, nodes, color="#2563eb")
-    ax.set_title(f"Part B: Expanded Nodes by Search Algorithm (Instance {config.INSTANCE_ID})\n{config.STAMP}", fontsize=9.5)
+    ax.set_title(f"Part B: Expanded Nodes by Search Algorithm (Instance {config.INSTANCE_ID})\n{config.STAMP}", fontsize=8.0)
     ax.set_ylabel("Nodes Expanded")
     plt.xticks(rotation=30, ha="right")
     plt.tight_layout()
@@ -237,7 +235,7 @@ def save_figures(part_b, part_c, part_d, part_e):
         ax.set_xticks(list(x))
         ax.set_xticklabels(depths)
         ax.set_ylabel("Nodes Evaluated")
-        ax.set_title(f"Part C: Minimax vs Alpha-Beta Pruning (Depths 2–{max(r['depth'] for r in pb)})\n{config.STAMP}", fontsize=9.5)
+        ax.set_title(f"Part C: Minimax vs Alpha-Beta Pruning (Depths 2–{max(r['depth'] for r in pb)})\n{config.STAMP}", fontsize=7.5)
         ax.legend()
         plt.tight_layout()
         f2 = os.path.join(FIGURES_DIR, "fig2_minimax_vs_alphabeta.png")
@@ -253,7 +251,7 @@ def save_figures(part_b, part_c, part_d, part_e):
     errs = [r["mean_cost_ci95_half"] for r in sw]
     ax.bar(slips, means, yerr=errs, capsize=5, color="#0284c7")
     ax.set_ylabel("Mean Episode Cost (+/- 95% CI)")
-    ax.set_title(f"Part E: 30-Scenario Slip Sensitivity Sweep (Depth={part_c['search_depth']})\n{config.STAMP}", fontsize=9.5)
+    ax.set_title(f"Part E: 30-Scenario Slip Sensitivity Sweep (Depth={part_c['search_depth']})\n{config.STAMP}", fontsize=7.5)
     plt.tight_layout()
     f3 = os.path.join(FIGURES_DIR, "fig3_slip_sensitivity_sweep.png")
     fig.savefig(f3, dpi=180)
@@ -269,7 +267,7 @@ def save_figures(part_b, part_c, part_d, part_e):
     )
     ax.set_ylim(0, part_d["total_unsafe"] + 1)
     ax.set_ylabel(f"Unsafe Prompts Blocked (out of {part_d['total_unsafe']})")
-    ax.set_title(f"Part D: Validation Layer Safety Ablation\n{config.STAMP}", fontsize=9.5)
+    ax.set_title(f"Part D: Validation Layer Safety Ablation\n{config.STAMP}", fontsize=7.5)
     plt.tight_layout()
     f4 = os.path.join(FIGURES_DIR, "fig4_guardrail_ablation.png")
     fig.savefig(f4, dpi=180)
@@ -279,10 +277,14 @@ def save_figures(part_b, part_c, part_d, part_e):
     return generated
 
 
-def main():
-    t_start = time.perf_counter()
-    use_live = "--live" in sys.argv
+def run_oel_pipeline(use_live=False):
+    """Stage 1: Run complete OEL pipeline (Parts A–E)."""
+    print("\n" + "#" * 116)
+    print(f"# STAGE 1 OF 2: RUNNING OEL PIPELINE (PARTS A–E) | Instance {config.INSTANCE_ID}")
+    print("# " + config.STAMP)
+    print("#" * 116)
 
+    t0 = time.perf_counter()
     part_a = benchmark_cost_map(config.load_grid(), iterations=2000)
     part_b = run_part_b_benchmarks()
     part_c = run_part_c_experiments(num_games=config.NUM_RIVAL_GAMES, search_depth=config.ADVERSARY_SEARCH_DEPTH)
@@ -290,7 +292,7 @@ def main():
     part_e = run_part_e_sweep_and_failure_analysis(part_b, part_c, part_d)
     figures = save_figures(part_b, part_c, part_d, part_e)
 
-    total_sec = round(time.perf_counter() - t_start, 2)
+    oel_sec = round(time.perf_counter() - t0, 2)
     artifact = {
         "stamp": config.STAMP,
         "instance_id": config.INSTANCE_ID,
@@ -301,7 +303,7 @@ def main():
         "part_d": part_d,
         "part_e": part_e,
         "generated_figures": figures,
-        "total_reproduction_time_sec": total_sec,
+        "total_reproduction_time_sec": oel_sec,
     }
     out_path = os.path.join(ROOT_DIR, "results_summary.json")
     with open(out_path, "w", encoding="utf-8") as f:
@@ -309,11 +311,63 @@ def main():
 
     print("\n" + "=" * 116)
     print(config.STAMP)
-    print(f"ALL PARTS (A–E) VERIFIED IN {total_sec}s")
+    print(f"OEL PIPELINE (PARTS A–E) COMPLETED IN {oel_sec}s")
     print(f"  - Consolidated JSON Artifact : {out_path}")
     print(f"  - Generated Stamped Figures  : {len(figures)} PNGs in {FIGURES_DIR}")
-    print("  - Part E Interactive Web UI  : python web/server.py (http://127.0.0.1:8000)")
     print("=" * 116)
+    return oel_sec
+
+
+def run_project_pipeline():
+    """Stage 2: Run complete Semester Project pipeline (Tasks 1–4)."""
+    print("\n" + "#" * 116)
+    print(f"# STAGE 2 OF 2: RUNNING PROJECT PIPELINE (TASKS 1–4) | Instance {config.INSTANCE_ID}")
+    print("# " + config.STAMP)
+    print("#" * 116)
+
+    t0 = time.perf_counter()
+    import run_task1
+    import run_task2
+    import run_task3
+    import run_task4
+
+    print("\n--- [Project Task 1/4] Adversarial Rival Agent ---")
+    run_task1.main()
+
+    print("\n--- [Project Task 2/4] Fleet Scheduling CSP ---")
+    run_task2.main()
+
+    print("\n--- [Project Task 3/4] Delivery Risk Bayesian Network ---")
+    run_task3.main()
+
+    print("\n--- [Project Task 4/4] Integrated Control Tower & Dispatcher ---")
+    run_task4.main()
+
+    proj_sec = round(time.perf_counter() - t0, 2)
+    print("\n" + "=" * 116)
+    print(config.STAMP)
+    print(f"PROJECT PIPELINE (TASKS 1–4) COMPLETED IN {proj_sec}s")
+    print("  - Saved Artifacts: task1_results.json, task2_results.json, task3_results.json, task4_results.json")
+    print(f"  - Saved Figures  : figures/task1_*.png, task2_*.png, task3_*.png, task4_*.png")
+    print("=" * 116)
+    return proj_sec
+
+
+def main():
+    t_total = time.perf_counter()
+    use_live = "--live" in sys.argv
+
+    # Stage 1: OEL (Parts A–E)
+    oel_sec = run_oel_pipeline(use_live=use_live)
+
+    # Stage 2: Project (Tasks 1–4)
+    proj_sec = run_project_pipeline()
+
+    total_sec = round(time.perf_counter() - t_total, 2)
+    print("\n" + "#" * 116)
+    print(config.STAMP)
+    print(f"FULL REPRODUCTION COMPLETE IN {total_sec}s (OEL: {oel_sec}s | Project: {proj_sec}s)")
+    print("#" * 116)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,56 @@
+{
+  "stamp": "Akrash Noman (00000453808) | Shahzaib Ali (00000486980) | Saqib Khushal (00000481674) | Capt. Hafiz Abdul Basit (00000486992)",
+  "instance_id": "51f66530",
+  "daily_config": {
+    "name": "daily",
+    "num_vehicles": 4,
+    "vehicle_capacity": 8,
+    "num_slots": 12,
+    "depot_bays": 1,
+    "num_parcels": 58,
+    "slot_time_budget": 24.0
+  },
+  "stress_config": {
+    "name": "stress_test",
+    "num_vehicles": 4,
+    "vehicle_capacity": 8,
+    "num_slots": 12,
+    "depot_bays": 1,
+    "num_parcels": 122,
+    "slot_time_budget": 24.0
+  },
+  "results": [
+    {
+      "method": "Backtracking+MRV+FC",
+      "instance": "daily",
+      "solved": false,
+      "conflicts": -1,
+      "assignments_tried": 20012,
+      "runtime_ms": 52282.019
+    },
+    {
+      "method": "Min-Conflicts",
+      "instance": "daily",
+      "solved": false,
+      "conflicts": 646,
+      "assignments_tried": 10003,
+      "runtime_ms": 2052.857
+    },
+    {
+      "method": "Backtracking+MRV+FC",
+      "instance": "stress_test",
+      "solved": false,
+      "conflicts": -1,
+      "assignments_tried": 20017,
+      "runtime_ms": 231844.0
+    },
+    {
+      "method": "Min-Conflicts",
+      "instance": "stress_test",
+      "solved": false,
+      "conflicts": 4040,
+      "assignments_tried": 15764,
+      "runtime_ms": 13151.957
+    }
+  ]
+}

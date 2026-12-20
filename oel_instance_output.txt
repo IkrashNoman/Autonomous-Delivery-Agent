@@ -1,4 +1,4 @@
-D:\7th Semester\Artificial Intelligence\OEL>python oel_instance.py 00000453808 00000486980 00000481674 00000486992
+D:\7th Semester\Artificial Intelligence\OEL>python oel_instance.py --project 00000453808 00000486980 00000481674 00000486992
 {
   "instance_id": "51f66530",
   "grid_size": 28,

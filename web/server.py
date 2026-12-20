@@ -61,7 +61,27 @@ def _load_tuned_weights():
             return dict(json.load(f)["part_c"]["best_weights"])
     except (OSError, KeyError, ValueError):
         return dict(DEFAULT_EVAL_WEIGHTS)
-    
+
+def _load_project_results():
+    """Load saved Task 1-4 JSON artifacts for the Control Tower dashboard panel."""
+    out = {}
+    for key, fname in (
+        ("task1", "task1_results.json"),
+        ("task2", "task2_results.json"),
+        ("task3", "task3_results.json"),
+        ("task4", "task4_results.json"),
+    ):
+        path = os.path.join(ROOT_DIR, fname)
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    out[key] = json.load(f)
+            except (OSError, ValueError):
+                out[key] = None
+        else:
+            out[key] = None
+    return out
+
 class SimulationSession:
     """Holds live simulation state, runtime config overrides, and active planner selection."""
 
@@ -511,6 +531,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             with SESSION_LOCK:
                 data = SESSION.serialize()
             self._send_json(data)
+        elif parsed == "/api/project_results":
+            self._send_json(_load_project_results())
         elif parsed.startswith("/assets/"):
             rel = parsed[len("/assets/"):]
             safe_path = _safe_asset_path(rel)

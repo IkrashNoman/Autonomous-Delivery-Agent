@@ -98,6 +98,7 @@ def run_episode(
         active_path = _plan_multi_stop_tour(env)
 
     replans = 0
+    slip_replans = 0
     recent_positions = [env.agent_pos]
 
     while env.t < max_steps:
@@ -130,7 +131,11 @@ def run_episode(
         _, info = env.step(action, rival_next_pos=rival_next)
         recent_positions.append(env.agent_pos)
 
-        if info.get("slipped") or info.get("stole_parcel"):
+        if info.get("slipped"):
+            active_path = _plan_multi_stop_tour(env)
+            replans += 1
+            slip_replans += 1
+        elif info.get("stole_parcel"):
             active_path = _plan_multi_stop_tour(env)
             replans += 1
         elif len(active_path) >= 2 and active_path[1] == env.agent_pos:
@@ -148,6 +153,7 @@ def run_episode(
     else:
         outcome = "LOSS"
 
+    steps = max(1, env.t)
     return {
         "outcome": outcome,
         "delivered": n_del,
@@ -155,8 +161,11 @@ def run_episode(
         "total_cost": round(env.total_cost, 2),
         "steps": env.t,
         "slips": env.slip_count,
+        "slip_replans": slip_replans,
         "replans": replans,
+        "replan_rate_pct": round((replans / steps) * 100.0, 2),
     }
+
 
 def run_replanning_cost_analysis(num_games, search_depth, weights, slip_prob=None):
     """
@@ -166,7 +175,7 @@ def run_replanning_cost_analysis(num_games, search_depth, weights, slip_prob=Non
     """
     if slip_prob is None:
         slip_prob = config.SLIP_PROBABILITY
-    diffs, replans, slips = [], [], []
+    diffs, replans, slip_replans, slips = [], [], [], []
     games_with_slip = 0
     for g in range(num_games):
         seed = config.SEED + g
@@ -178,12 +187,14 @@ def run_replanning_cost_analysis(num_games, search_depth, weights, slip_prob=Non
         )
         diffs.append(ep_sto["total_cost"] - ep_det["total_cost"])
         replans.append(ep_sto["replans"])
+        slip_replans.append(ep_sto["slip_replans"])
         slips.append(ep_sto["slips"])
         if ep_sto["slips"] > 0:
             games_with_slip += 1
 
     extra_mean, extra_half = _mean_ci_95(diffs)
     rep_mean, _ = _mean_ci_95(replans)
+    srep_mean, _ = _mean_ci_95(slip_replans)
     slip_mean, _ = _mean_ci_95(slips)
     return {
         "num_games": num_games,
@@ -191,6 +202,7 @@ def run_replanning_cost_analysis(num_games, search_depth, weights, slip_prob=Non
         "games_with_slip": games_with_slip,
         "games_with_slip_pct": round(games_with_slip / max(1, num_games) * 100.0, 2),
         "mean_replans": rep_mean,
+        "mean_slip_replans": srep_mean,
         "mean_slips": slip_mean,
         "extra_cost_mean": extra_mean,
         "extra_cost_ci95_half": extra_half,
@@ -199,11 +211,11 @@ def run_replanning_cost_analysis(num_games, search_depth, weights, slip_prob=Non
 
 
 def run_part_c_experiments(num_games=config.NUM_RIVAL_GAMES, search_depth=config.ADVERSARY_SEARCH_DEPTH):
-    """Run all Part C experiments at the rival's full depth limit (ADVERSARY_SEARCH_DEPTH = 5)."""
+    """Run all Task 1 (Part C) experiments at the rival's full depth limit (ADVERSARY_SEARCH_DEPTH = 5)."""
     depth_val = int(search_depth)
     print(config.STAMP)
     print("=" * 98)
-    print(f"PART C: ADVERSARIAL CHASER EXPERIMENTS & TOURNAMENT (Instance {config.INSTANCE_ID}, Depth={depth_val})")
+    print(f"TASK 1: ADVERSARIAL CHASER EXPERIMENTS & TOURNAMENT (Instance {config.INSTANCE_ID}, Depth={depth_val})")
     print("=" * 98)
 
     pruning_rows = benchmark_adversarial_pruning(depths=tuple(range(2, depth_val + 1)))
@@ -285,12 +297,16 @@ def run_part_c_experiments(num_games=config.NUM_RIVAL_GAMES, search_depth=config
 
     mean_cost, cost_ci_half = _mean_ci_95([x["total_cost"] for x in games])
     mean_slips, slips_ci_half = _mean_ci_95([x["slips"] for x in games])
+    mean_slip_replans, slip_replans_ci_half = _mean_ci_95([x["slip_replans"] for x in games])
+    mean_replans, replans_ci_half = _mean_ci_95([x["replans"] for x in games])
 
-    print(f"  - Win Rate  : {wins}/{num_games} ({win_rate}%, Wilson 95% CI=[{win_ci[0]}%, {win_ci[1]}%])")
-    print(f"  - Draw Rate : {draws}/{num_games} ({draw_rate}%, Wilson 95% CI=[{draw_ci[0]}%, {draw_ci[1]}%])")
-    print(f"  - Loss Rate : {losses}/{num_games} ({loss_rate}%, Wilson 95% CI=[{loss_ci[0]}%, {loss_ci[1]}%])")
-    print(f"  - Mean Cost : {mean_cost} +/- {cost_ci_half} (95% CI=[{round(mean_cost - cost_ci_half, 2)}, {round(mean_cost + cost_ci_half, 2)}])")
-    print(f"  - Mean Slips: {mean_slips} +/- {slips_ci_half}")
+    print(f"  - Win Rate          : {wins}/{num_games} ({win_rate}%, Wilson 95% CI=[{win_ci[0]}%, {win_ci[1]}%])")
+    print(f"  - Draw Rate         : {draws}/{num_games} ({draw_rate}%, Wilson 95% CI=[{draw_ci[0]}%, {draw_ci[1]}%])")
+    print(f"  - Loss Rate         : {losses}/{num_games} ({loss_rate}%, Wilson 95% CI=[{loss_ci[0]}%, {loss_ci[1]}%])")
+    print(f"  - Mean Cost         : {mean_cost} +/- {cost_ci_half} (95% CI=[{round(mean_cost - cost_ci_half, 2)}, {round(mean_cost + cost_ci_half, 2)}])")
+    print(f"  - Mean Slips        : {mean_slips} +/- {slips_ci_half}")
+    print(f"  - Mean Slip Replans : {mean_slip_replans} +/- {slip_replans_ci_half}")
+    print(f"  - Mean Total Replans: {mean_replans} +/- {replans_ci_half}")
 
     replan = run_replanning_cost_analysis(
         num_games=num_games, search_depth=depth_val, weights=best_weights,
@@ -298,11 +314,13 @@ def run_part_c_experiments(num_games=config.NUM_RIVAL_GAMES, search_depth=config
     print(f"\n4. REPLANNING COST (paired seeds: slip={replan['slip_prob']} vs slip=0.00, {replan['num_games']} games)")
     print("-" * 98)
     print(f"  - Games with at least one slip (replan triggered): {replan['games_with_slip']}/{replan['num_games']} ({replan['games_with_slip_pct']}%)")
-    print(f"  - Mean replans per game: {replan['mean_replans']} | Mean slips per game: {replan['mean_slips']}")
+    print(f"  - Mean slip replans per game: {replan['mean_slip_replans']} | Mean total replans: {replan['mean_replans']} | Mean slips: {replan['mean_slips']}")
     print(f"  - Extra cost from slips + replanning (paired): {replan['extra_cost_mean']} +/- {replan['extra_cost_ci95_half']} (95% CI)")
     print("=" * 98)
 
     return {
+        "stamp": config.STAMP,
+        "instance_id": config.INSTANCE_ID,
         "search_depth": depth_val,
         "pruning_benchmark": pruning_rows,
         "weight_tuning": tuning_table,
@@ -324,9 +342,14 @@ def run_part_c_experiments(num_games=config.NUM_RIVAL_GAMES, search_depth=config
             "mean_cost_ci95_half": cost_ci_half,
             "mean_slips": mean_slips,
             "mean_slips_ci95_half": slips_ci_half,
+            "mean_slip_replans": mean_slip_replans,
+            "mean_slip_replans_ci95_half": slip_replans_ci_half,
+            "mean_total_replans": mean_replans,
+            "mean_total_replans_ci95_half": replans_ci_half,
             "games": games,
         },
     }
 
+
 if __name__ == "__main__":
-    run_part_c_experiments()    
+    run_part_c_experiments()

@@ -1,0 +1,84 @@
+{
+  "stamp": "Akrash Noman (00000453808) | Shahzaib Ali (00000486980) | Saqib Khushal (00000481674) | Capt. Hafiz Abdul Basit (00000486992)",
+  "instance_id": "51f66530",
+  "num_sim_runs": 2500,
+  "edges": [
+    [
+      "weather",
+      "congestion"
+    ],
+    [
+      "rush_hour",
+      "congestion"
+    ],
+    [
+      "public_event",
+      "congestion"
+    ],
+    [
+      "congestion",
+      "delay"
+    ],
+    [
+      "sensor_outage",
+      "delay"
+    ]
+  ],
+  "queries": [
+    {
+      "query": "Q1: P(delay=1 | weather=1, rush_hour=1)",
+      "exact": 0.5551,
+      "rs_1000": 0.563,
+      "accepted_1000": 135,
+      "rs_100000": 0.5528,
+      "accepted_100000": 12452,
+      "abs_err_1000": 0.0078,
+      "abs_err_100000": 0.0023
+    },
+    {
+      "query": "Q2: P(delay=1 | weather=0, rush_hour=0, sensor_outage=1)",
+      "exact": 0.34,
+      "rs_1000": 0.3398,
+      "accepted_1000": 103,
+      "rs_100000": 0.3437,
+      "accepted_100000": 9735,
+      "abs_err_1000": 0.0002,
+      "abs_err_100000": 0.0037
+    },
+    {
+      "query": "Q3a (Explaining Away base): P(rush_hour=1 | delay=1)",
+      "exact": 0.5584,
+      "rs_1000": 0.5621,
+      "accepted_1000": 322,
+      "rs_100000": 0.5605,
+      "accepted_100000": 31706,
+      "abs_err_1000": 0.0037,
+      "abs_err_100000": 0.0021
+    },
+    {
+      "query": "Q3b (Explaining Away w/ weather=1): P(rush_hour=1 | delay=1, weather=1)",
+      "exact": 0.5035,
+      "rs_1000": 0.4836,
+      "accepted_1000": 122,
+      "rs_100000": 0.4992,
+      "accepted_100000": 13827,
+      "abs_err_1000": 0.0199,
+      "abs_err_100000": 0.0043
+    }
+  ],
+  "route_comparison": {
+    "target_stop": [
+      24,
+      10
+    ],
+    "risk_lambda": 0.88,
+    "p_delay_high_risk": 0.8084,
+    "risk_multiplier": 1.7114,
+    "risk_corridor_cells": 7,
+    "baseline_cost": 157.0,
+    "baseline_steps": 36,
+    "risk_aware_cost": 160.13,
+    "risk_aware_steps": 40,
+    "route_changed": true
+  }
+}
