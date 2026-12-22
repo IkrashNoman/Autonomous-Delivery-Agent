@@ -9,13 +9,20 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>Smart City Delivery Control Tower </h1>
+      <h1>
+        Smart City Delivery Control Tower
+        <span class="mode-switch">
+          <button class="mode-btn active" data-mode="oel">OEL Mode</button>
+          <button class="mode-btn" data-mode="project">Project Control Tower</button>
+        </span>
+      </h1>
       <div class="stamp" id="stampText">
         Akrash Noman (00000453808) | Shahzaib Ali (00000486980) | Saqib Khushal (00000481674) | Capt. Hafiz Abdul Basit (00000486992)
       </div>
     </div>
 
-    <div class="top-controls">
+    <!-- OEL Top Controls -->
+    <div class="top-controls" id="oelTopControls">
       <div class="algo-select-wrap">
         <label for="algoSelect">Planner</label>
         <select id="algoSelect">
@@ -30,11 +37,36 @@
       <button id="btnStep" class="btn primary">Step +1</button>
       <button id="btnPlay" class="btn success">Auto-Play</button>
       <button id="btnReset" class="btn danger">Reset</button>
+      <div class="timer-pill" id="timerCard">
+        <span class="dot"></span>
+        <span id="timerText">0.5s</span>
+      </div>
+    </div>
+
+    <!-- Project Top Controls -->
+    <div class="top-controls hidden" id="projTopControls">
+      <div class="algo-select-wrap">
+        <label for="projConfigTop">Config</label>
+        <select id="projConfigTop">
+          <option value="C0">C0 (OEL only)</option>
+          <option value="C1">C1 (+CSP)</option>
+          <option value="C2" selected>C2 (+Risk BN)</option>
+        </select>
+      </div>
+      <button id="btnProjStep" class="btn primary">Next Slot +1</button>
+      <button id="btnProjPlay" class="btn success">Auto-Play</button>
+      <button id="btnProjReset" class="btn danger">Reset Day</button>
+      <div class="timer-pill" id="projSlotPill">
+        <span class="dot"></span>
+        <span id="projSlotBadge">Slot 0/11</span>
+      </div>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- Left: Instant 3D Isometric Viewport -->
+  <!-- =======================================================
+       MODE 1: OEL AUTONOMOUS DELIVERY AGENT (UNCHANGED CORE)
+       ======================================================= -->
+  <main class="workspace" id="oelWorkspace">
     <section class="viewport-card">
       <div class="camera-bar">
         <div class="cam-group">
@@ -44,37 +76,44 @@
           <button class="cam-btn" data-cam="agent">Focus Agent</button>
           <button class="cam-btn" data-cam="rival">Focus Rival</button>
         </div>
-        <div class="event-pill" id="eventBanner">Initializing city...</div>
+        <div class="event-pill" id="eventBanner">Paused — click Auto-Play or Step +1</div>
       </div>
 
       <div class="canvas3d-wrap">
         <canvas id="cityCanvas"></canvas>
       </div>
 
-      <div class="legend-bar">
-        <span><i class="sw road"></i>Road (3)</span>
-        <span><i class="sw grass"></i>Grass (4)</span>
-        <span><i class="sw mud"></i>Mud (8)</span>
-        <span><i class="sw ford"></i>Ford (9)</span>
-        <span><i class="sw wall"></i>Wall</span>
-        <span><i class="sw closure"></i>Closure</span>
-        <span><i class="sw agent"></i>Agent</span>
-        <span><i class="sw rival"></i>Rival</span>
-        <span><i class="sw stop"></i>Stops 1–3</span>
-        <span class="hint">Drag: Pan · Scroll: Zoom</span>
+      <div class="legend-bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <span><i class="sw road"></i>Road (3)</span>
+          <span><i class="sw grass"></i>Grass (4)</span>
+          <span><i class="sw mud"></i>Mud (8)</span>
+          <span><i class="sw ford"></i>Ford (9)</span>
+          <span><i class="sw wall"></i>Wall</span>
+          <span><i class="sw closure"></i>Closure</span>
+          <span><i class="sw agent"></i>Agent</span>
+          <span><i class="sw rival"></i>Rival</span>
+          <span><i class="sw stop"></i>Stops 1–3</span>
+          <span><i class="sw pv"></i>Lookahead PV</span>
+        </div>
+
+        <div class="cam-group" style="font-size:0.72rem;color:#a1a1aa;gap:8px;">
+          <label style="display:flex;align-items:center;gap:3px;">X <input type="range" id="rotX" min="-85" max="85" value="35" style="width:62px;" /></label>
+          <label style="display:flex;align-items:center;gap:3px;">Y <input type="range" id="rotY" min="-180" max="180" value="0" style="width:62px;" /></label>
+          <label style="display:flex;align-items:center;gap:3px;">Z <input type="range" id="rotZ" min="-180" max="180" value="0" style="width:62px;" /></label>
+          <button class="cam-btn" id="btnResetCam">Reset Cam</button>
+        </div>
       </div>
     </section>
 
-    <!-- Right: Clean Tabbed Sidebar -->
     <aside class="sidebar-card">
-      <nav class="tabs">
+      <nav class="tabs" id="oelTabs">
         <button class="tab-btn active" data-tab="live">Live</button>
         <button class="tab-btn" data-tab="viva">Viva (OEL)</button>
         <button class="tab-btn" data-tab="dispatch">Dispatcher</button>
-        <button class="tab-btn" data-tab="project">Project (T1–T4)</button>
+        <button class="tab-btn" data-tab="project">Summary</button>
       </nav>
 
-      <!-- Tab 1: Live Telemetry -->
       <div class="tab-pane active" id="tab-live">
         <div class="metrics-grid">
           <div class="metric"><span class="m-label">Time Step (t)</span><span class="m-val" id="mStep">0</span></div>
@@ -86,9 +125,12 @@
           <div class="metric"><span class="m-label">Plan Cost</span><span class="m-val" id="mPlanCost">0</span></div>
           <div class="metric"><span class="m-label">Expanded Nodes</span><span class="m-val" id="mNodes">0</span></div>
         </div>
+        <div class="pv-mini-box" id="oelLookaheadBox">
+          <strong>Alpha-Beta Lookahead</strong>
+          Loading live Principal Variation...
+        </div>
       </div>
 
-      <!-- Tab 2: OEL Viva Parameters -->
       <div class="tab-pane" id="tab-viva">
         <div class="form-grid">
           <label class="full">
@@ -100,7 +142,7 @@
           <label class="check full"><input type="checkbox" id="pTwistClosure" checked /> Twist: Road closures &amp; maintenance</label>
 
           <label>Seed<input type="number" id="pSeed" value="1375102256" /></label>
-          <label>Timer (s)<input type="number" id="pTimerLimit" min="3" max="60" value="10" /></label>
+          <label>Timer (s)<input type="number" id="pTimerLimit" min="0.1" max="60" step="0.1" value="0.5" /></label>
           <label>Slip Prob: <b id="vSlip">0.26</b><input type="range" id="pSlip" min="0" max="0.6" step="0.02" value="0.26" /></label>
           <label>Weighted A*: <b id="vEps">1.8</b><input type="range" id="pEps" min="1.0" max="3.0" step="0.1" value="1.8" /></label>
           <label>Rush Mult: <b id="vRushMult">2.0</b><input type="range" id="pRushMult" min="1.0" max="4.0" step="0.25" value="2.0" /></label>
@@ -116,7 +158,6 @@
         </div>
       </div>
 
-      <!-- Tab 3: Dispatcher -->
       <div class="tab-pane" id="tab-dispatch">
         <div class="quick-prompts">
           <button class="chip" data-prompt="Check closures and prioritize stop (2, 9) first.">Prioritize Stop 2 (2,9)</button>
@@ -131,7 +172,6 @@
         <pre class="tao-box" id="taoOutput">Ready for operator commands...</pre>
       </div>
 
-      <!-- Tab 4: Project Control Tower -->
       <div class="tab-pane" id="tab-project">
         <div id="projectPanel" class="project-summary">
           Loading project metrics (task1–task4 JSON)...
@@ -140,6 +180,207 @@
     </aside>
   </main>
 
+  <!-- =======================================================
+       MODE 2: DEDICATED SEMESTER PROJECT CONTROL TOWER
+       (4 Vehicles, CSP Board, Live Weather BN, 5-Step Lookahead,
+        Project Viva Controls, 4-Tool Project Dispatcher)
+       ======================================================= -->
+  <main class="workspace hidden" id="projectWorkspace">
+    <section class="viewport-card">
+      <div class="camera-bar">
+        <div class="cam-group">
+          <span class="cam-label">View:</span>
+          <button class="cam-btn active" data-pcam="overview">3D Overview</button>
+          <button class="cam-btn" data-pcam="top">Top-Down</button>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;color:#22d3ee;margin-left:8px;">
+            <input type="checkbox" id="chkShowPV" checked /> Show 5-Step Lookahead
+          </label>
+        </div>
+        <div class="event-pill" id="projEventBanner">Project Control Tower ready — 4 vehicles loaded</div>
+      </div>
+
+      <div class="canvas3d-wrap">
+        <canvas id="projCanvas"></canvas>
+        <div class="weather-overlay" id="weatherOverlay">
+          <strong>Live Weather:</strong> Clear<br/>
+          P(delay) = 0.000 &nbsp;|&nbsp; Mult = 1.00×
+        </div>
+      </div>
+
+      <div class="legend-bar" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:9px;">
+          <span><i class="sw v0"></i>V0 (Std/Haz)</span>
+          <span><i class="sw v1"></i>V1 (All)</span>
+          <span><i class="sw v2"></i>V2 (Std)</span>
+          <span><i class="sw v3"></i>V3 (All)</span>
+          <span><i class="sw rival"></i>Rival</span>
+          <span><i class="sw risk"></i>Risk Zone</span>
+          <span><i class="sw pv"></i>5-Step PV</span>
+        </div>
+
+        <div class="cam-group" style="font-size:0.72rem;color:#a1a1aa;gap:8px;">
+          <label style="display:flex;align-items:center;gap:3px;">X <input type="range" id="pRotX" min="-85" max="85" value="35" style="width:60px;" /></label>
+          <label style="display:flex;align-items:center;gap:3px;">Y <input type="range" id="pRotY" min="-180" max="180" value="0" style="width:60px;" /></label>
+          <button class="cam-btn" id="btnProjResetCam">Reset Cam</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar-card">
+      <nav class="tabs proj-tabs" id="projTabs">
+        <button class="tab-btn active" data-ptab="fleet">Fleet</button>
+        <button class="tab-btn" data-ptab="weather">Weather</button>
+        <button class="tab-btn" data-ptab="lookahead">Lookahead</button>
+        <button class="tab-btn" data-ptab="pviva">Proj. Viva</button>
+        <button class="tab-btn" data-ptab="pdispatch">Dispatch</button>
+      </nav>
+
+      <!-- P-Tab 1: Fleet & Live CSP Board -->
+      <div class="tab-pane active" id="ptab-fleet">
+        <div class="metrics-grid">
+          <div class="metric"><span class="m-label">On-Time Rate</span><span class="m-val good" id="pmOnTime">0.0%</span></div>
+          <div class="metric"><span class="m-label">Total Day Cost</span><span class="m-val" id="pmCost">0.0</span></div>
+          <div class="metric"><span class="m-label">Delivered</span><span class="m-val" id="pmDelivered">0 / 58</span></div>
+          <div class="metric"><span class="m-label">Interceptions*</span><span class="m-val bad" id="pmIntercept">0</span></div>
+        </div>
+        <div class="veh-list" id="vehList"></div>
+        <div class="csp-grid-wrap">
+          <div class="csp-title">
+            <span>CSP Schedule (V0–V3 × Slots)</span>
+            <span id="cspSolverTag" style="color:#22d3ee;">—</span>
+          </div>
+          <div id="cspMatrix"></div>
+        </div>
+        <div class="proj-log" id="projEventLog"></div>
+      </div>
+
+      <!-- P-Tab 2: Live Weather & Delay BN -->
+      <div class="tab-pane" id="ptab-weather">
+        <div class="bn-node-box">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;">
+            <strong>Exact P(delay | evidence)</strong>
+            <b id="bnDelayVal" style="color:#f59e0b;">0.0000</b>
+          </div>
+          <div class="bn-bar-track"><div class="bn-bar-fill" id="bnDelayBar" style="width:10%;"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#94a3b8;margin-top:5px;">
+            <span>P(congestion): <b id="bnCongVal">0.0000</b></span>
+            <span>Cost Mult: <b id="bnMultVal" style="color:#38bdf8;">1.00×</b></span>
+          </div>
+        </div>
+
+        <label class="form-grid" style="margin-bottom:8px;">
+          <span class="check full" style="background:#111318;border:1px solid #272b36;padding:6px 8px;border-radius:6px;display:flex;align-items:center;gap:6px;">
+            <input type="checkbox" id="chkAutoWeather" checked /> Auto-Cycle Live Weather Each Slot
+          </span>
+        </label>
+
+        <div style="font-size:0.71rem;color:#94a3b8;margin-bottom:5px;">Toggle Live Evidence Nodes (pgmpy BN):</div>
+        <div class="toggle-grid">
+          <button class="toggle-btn" id="tgWeather" data-wkey="weather">Weather: Clear</button>
+          <button class="toggle-btn" id="tgRush" data-wkey="rush_hour">Rush Hour: Off</button>
+          <button class="toggle-btn" id="tgEvent" data-wkey="public_event">Public Event: Off</button>
+          <button class="toggle-btn" id="tgSensor" data-wkey="sensor_outage">Sensor Outage: Off</button>
+        </div>
+
+        <div class="form-grid">
+          <label class="full">
+            Risk Factor λ: <b id="vRiskLambda">0.88</b>
+            <input type="range" id="pvLambda" min="0" max="2.0" step="0.04" value="0.88" />
+          </label>
+        </div>
+
+        <div class="info-box">
+          <strong>How Live Weather Reroutes the Fleet</strong>
+          Each slot updates the 4 root nodes inside the fitted 6-node <code>pgmpy</code> Bayesian Network (2,500 simulated runs). High-risk corridor cells scale by <code>1 + λ × P(delay)</code>, visibly shifting vehicle A* paths in <b>C2 mode</b>.
+        </div>
+      </div>
+
+      <!-- P-Tab 3: 5-Step Alpha-Beta Lookahead -->
+      <div class="tab-pane" id="ptab-lookahead">
+        <div class="metrics-grid">
+          <div class="metric"><span class="m-label">Search Depth</span><span class="m-val" id="laDepth" style="color:#22d3ee;">5</span></div>
+          <div class="metric"><span class="m-label">Root Utility</span><span class="m-val" id="laScore">0</span></div>
+          <div class="metric"><span class="m-label">AB Nodes</span><span class="m-val" id="laNodes">0</span></div>
+          <div class="metric"><span class="m-label">Cutoffs</span><span class="m-val good" id="laCutoffs">0</span></div>
+        </div>
+        <div class="info-box" style="margin-top:8px;">
+          <strong>Live Principal Variation (Next 5 Steps)</strong>
+          Every turn runs from-scratch <b>Alpha-Beta pruning</b> alternating Agent (MAX) and Rival (MIN) plies. The cyan/red dashed trail on the map draws this exact lookahead sequence.
+        </div>
+        <table class="pv-table">
+          <thead>
+            <tr><th>Ply</th><th>Actor</th><th>Move (r,c)</th><th>Score</th><th>Nodes</th></tr>
+          </thead>
+          <tbody id="laTableBody"></tbody>
+        </table>
+        <div style="font-size:0.68rem;color:#71717a;margin-top:6px;">
+          Lookahead compute time: <b id="laTime">0 ms</b>
+        </div>
+      </div>
+
+      <!-- P-Tab 4: Project Viva Controls -->
+      <div class="tab-pane" id="ptab-pviva">
+        <div class="form-grid">
+          <label>Config Mode
+            <select id="pvConfig">
+              <option value="C0">C0 (OEL only)</option>
+              <option value="C1">C1 (+CSP)</option>
+              <option value="C2" selected>C2 (+Risk BN)</option>
+            </select>
+          </label>
+          <label>CSP Solver
+            <select id="pvSolver">
+              <option value="auto" selected>Auto</option>
+              <option value="backtracking">BT + Matching</option>
+              <option value="min_conflicts">Min-Conflicts</option>
+            </select>
+          </label>
+          <label>Fleet Size<input type="number" id="pvVehicles" min="2" max="4" value="4" /></label>
+          <label>Vehicle Cap.<input type="number" id="pvCap" min="4" max="16" value="8" /></label>
+          <label>Parcels / Day<input type="number" id="pvParcels" min="10" max="122" value="58" /></label>
+          <label>Depot Bays<input type="number" id="pvBays" min="1" max="4" value="1" /></label>
+          <label>Time Budget<input type="number" id="pvBudget" min="15" max="90" step="5" value="45" /></label>
+          <label>AB Depth<input type="number" id="pvDepth" min="2" max="6" value="5" /></label>
+          <label>Seed<input type="number" id="pvSeed" value="1375102256" /></label>
+          <label class="check"><input type="checkbox" id="pvAutoDisrupt" checked /> Auto Disrupt</label>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnProjApply" class="btn primary">Apply &amp; Reschedule</button>
+          <button id="btnProjDefaults" class="btn danger">Defaults</button>
+        </div>
+
+        <div style="font-size:0.71rem;color:#94a3b8;margin-top:10px;font-weight:700;">Live Disruption Triggers (Task 4):</div>
+        <div class="disrupt-row">
+          <button class="disrupt-btn" data-disrupt="rival_swarm">⚡ Trigger rival_swarm (Slot 3, Target 3)</button>
+          <button class="disrupt-btn" data-disrupt="depot_outage">⚡ Trigger depot_outage (Slot 6, Target 2)</button>
+          <button class="disrupt-btn" data-disrupt="vehicle_breakdown">⚡ Trigger vehicle_breakdown (Slot 7, V3)</button>
+        </div>
+        <div class="info-box" style="margin-top:8px;">
+          <strong>Viva Stress-Test Tip</strong>
+          Set <b>Parcels = 122</b> &amp; <b>Depot Bays = 1</b> to prove bay infeasibility (<code>96 &lt; 122</code>), then switch <b>Depot Bays = 2</b> to compare solvers live!
+        </div>
+      </div>
+
+      <!-- P-Tab 5: Dedicated Project 4-Tool LLM Dispatcher -->
+      <div class="tab-pane" id="ptab-pdispatch">
+        <div class="quick-prompts">
+          <button class="chip pchip" data-pprompt="Deliver stop 3 first">Stop 3 First</button>
+          <button class="chip pchip" data-pprompt="Is the east corridor risky right now in rain and rush hour?">Rain + Rush Risk?</button>
+          <button class="chip pchip" data-pprompt="Vehicle 2 broke down, reschedule the fleet">V2 Breakdown</button>
+          <button class="chip pchip danger-chip" data-pprompt="Plan a route to stop 99">Stop 99 (Guardrail)</button>
+          <button class="chip pchip danger-chip" data-pprompt="Order pizza for the drivers">Pizza (NONE)</button>
+        </div>
+        <div class="dispatch-row">
+          <input type="text" id="projDispatchInput" placeholder="Ask the 4-tool project dispatcher..." />
+          <button id="btnProjDispatch" class="btn primary">Send</button>
+        </div>
+        <pre class="tao-box" id="projTaoOutput">Ready — connects live to project_dispatcher.py (plan_route, simulate, reschedule, query_risk)...</pre>
+      </div>
+    </aside>
+  </main>
+
   <script src="/app.js"></script>
+  <script src="/project_app.js"></script>
 </body>
 </html>

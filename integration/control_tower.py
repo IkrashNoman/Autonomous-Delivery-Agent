@@ -13,6 +13,7 @@ from csp.fleet_scheduler import (
     generate_fleet_instance,
     solve_backtracking_mrv_fc,
     solve_min_conflicts,
+    bay_capacity_bound,
 )
 from risk.delivery_risk_bn import (
     RISK_LAMBDA,
@@ -22,13 +23,23 @@ from risk.delivery_risk_bn import (
 )
 
 
-# Exact Task 4 disruption schedule from project_instance.py --project
+# Exact disruption schedule from oel_instance.py --project (project_extension.disruptions).
+# Each event fires at its own slot and targets its own vehicle or depot.
 PROJECT_DISRUPTIONS = [
     {"slot": 3, "type": "rival_swarm", "target": 3},
     {"slot": 6, "type": "depot_outage", "target": 2},
     {"slot": 7, "type": "vehicle_breakdown", "target": 3},
 ]
 DISRUPTION_EVENTS = tuple(d["type"] for d in PROJECT_DISRUPTIONS)
+
+# One slot-time budget for the whole project, matching Task 2 (fleet_scheduler.DAILY_CONFIG).
+SLOT_TIME_BUDGET = DAILY_CONFIG["slot_time_budget"]
+
+# Strict depot bays from the instance (constraint e). Task 4 uses the strict setting.
+DEPOT_BAYS = DAILY_CONFIG["depot_bays"]
+
+# Search budget for the strict daily schedule. Raised so the daily search gets a chance to finish.
+DAILY_MAX_ASSIGNMENTS = 20000
 
 
 def _mean_ci_95(values):
@@ -45,7 +56,7 @@ def _mean_ci_95(values):
 
 
 def _plan_leg(start, goal, seed=config.SEED, risk_mult=1.0, risk_cells=None):
-    """Run OEL A* planner from start to goal, optionally scaling risk_cells."""
+    """Run the OEL A* planner from start to goal, optionally scaling the cost of risk_cells."""
     env = GridWorldEnv(seed=seed)
     env.start = start
     env.agent_pos = start
@@ -66,53 +77,80 @@ def _plan_leg(start, goal, seed=config.SEED, risk_mult=1.0, risk_cells=None):
     return res.get("path", []), float(res.get("cost", 0.0))
 
 
+_SCHEDULE_CACHE = {}
+
+# Raised step limit for Min-Conflicts so C1/C2 can converge reliably.
+DAILY_MC_STEPS = 2500
+
+
+def _schedule_for_day(config_name, instance, day_seed):
+    """
+    Build the day's base schedule once and cache it.
+      C0: naive round-robin, no CSP.
+      C1/C2: Min-Conflicts (cached per day). Backtracking is not run here because it does not
+             finish on the strict instance and would add about a minute per day.
+    Returns (schedule, solver_status).
+    """
+    parcels = instance["parcels"]
+    n_veh = len(instance["vehicles"])
+    n_slot = instance["num_slots"]
+
+    if config_name == "C0":
+        schedule = {p["id"]: (p["id"] % n_veh, p["id"] % n_slot) for p in parcels}
+        return schedule, "naive_round_robin"
+
+    if day_seed in _SCHEDULE_CACHE:
+        return _SCHEDULE_CACHE[day_seed]
+
+    mc = solve_min_conflicts(instance, max_steps=DAILY_MC_STEPS, seed=day_seed)
+    if mc["solved"]:
+        result = (mc["solution"], "min_conflicts_solved")
+    else:
+        result = (None, f"unsolved_{mc['status']}")
+
+    _SCHEDULE_CACHE[day_seed] = result
+    return result
+
+
 def simulate_day(config_name, day_idx, bn_model, seed=config.SEED):
     """
-    Simulate one full delivery day under configuration C0, C1, or C2:
-      - C0: OEL planner only (naive round-robin assignment, no risk scaling)
-      - C1: C0 + CSP scheduling (Backtracking+MRV+FC with Min-Conflicts fallback)
-      - C2: C1 + Bayesian Network risk-aware costs (c' = c * (1 + lambda * P(delay)))
+    Simulate one delivery day under configuration C0, C1 or C2:
+      C0: OEL planner only (naive round-robin, no risk scaling)
+      C1: C0 + CSP scheduling (Min-Conflicts)
+      C2: C1 + Bayesian-network risk-aware costs, c' = c * (1 + lambda * P(delay))
     """
     day_seed = seed + day_idx * 17
     rng = np.random.default_rng(day_seed)
 
     cfg = dict(DAILY_CONFIG)
-    cfg["slot_time_budget"] = 35.0
+    cfg["slot_time_budget"] = SLOT_TIME_BUDGET
     instance = generate_fleet_instance(cfg, seed=day_seed)
     parcels = instance["parcels"]
 
-    # Step 1: Schedule creation
+    # Step 1: schedule creation.
+    schedule, schedule_status = _schedule_for_day(config_name, instance, day_seed)
+
+    # Step 2: disruptions. Each day has the project's three scheduled events at their own slots.
     rescheduled_count = 0
-    if config_name == "C0":
-        schedule = {
-            p["id"]: (p["id"] % cfg["num_vehicles"], p["id"] % cfg["num_slots"])
-            for p in parcels
-        }
-    else:
-        sol = solve_backtracking_mrv_fc(instance, max_assignments=10000)
-        if not sol["solved"]:
-            sol = solve_min_conflicts(instance, max_steps=1000, seed=day_seed)
-        schedule = sol["solution"] or {
-            p["id"]: (p["id"] % cfg["num_vehicles"], p["tw_start"])
-            for p in parcels
-        }
+    fired = []
+    for ev in PROJECT_DISRUPTIONS:
+        if ev["slot"] >= cfg["num_slots"]:
+            continue
+        fired.append(ev["type"])
+    if config_name in ("C1", "C2") and fired:
+        rescheduled_count = 1
+        sol2 = solve_min_conflicts(instance, max_steps=DAILY_MC_STEPS, seed=day_seed + 1)
+        if sol2["solved"]:
+            schedule = sol2["solution"]
 
-    # Step 2: Check for daily disruption events (exact project_extension types)
-    disruption = None
-    if rng.random() < 0.45:
-        ev = PROJECT_DISRUPTIONS[int(rng.integers(0, len(PROJECT_DISRUPTIONS)))]
-        disruption = ev["type"]
-        if config_name in ("C1", "C2"):
-            rescheduled_count += 1
-            sol2 = solve_min_conflicts(instance, max_steps=500, seed=day_seed + 1)
-            if sol2["solution"]:
-                schedule = sol2["solution"]
+    if schedule is None:
+        schedule = {p["id"]: (p["id"] % len(instance["vehicles"]), p["tw_start"]) for p in parcels}
 
-    # Step 3: Risk probability for the day (using bn_extra_causes: public_event, sensor_outage)
+    # Step 3: risk probability for the day. Event effects follow the disruption that fired.
     weather = int(rng.random() < 0.30)
-    rush = int(rng.random() < 0.40) or int(disruption == "depot_outage")
-    public_event = int(rng.random() < 0.25) or int(disruption == "rival_swarm")
-    sensor_outage = int(rng.random() < 0.25) or int(disruption == "vehicle_breakdown")
+    rush = int(rng.random() < 0.40) or int("depot_outage" in fired)
+    public_event = int(rng.random() < 0.25) or int("rival_swarm" in fired)
+    sensor_outage = int(rng.random() < 0.25) or int("vehicle_breakdown" in fired)
     p_delay = get_risk_probability(
         bn_model,
         weather=weather,
@@ -120,10 +158,9 @@ def simulate_day(config_name, day_idx, bn_model, seed=config.SEED):
         public_event=min(1, public_event),
         sensor_outage=min(1, sensor_outage),
     )
-
     risk_mult = (1.0 + RISK_LAMBDA * p_delay) if config_name == "C2" else 1.0
 
-    # Step 4: Route each parcel, simulate stochastic slips and rival interceptions
+    # Step 4: route each parcel; simulate slips and rival interceptions.
     total_cost = 0.0
     on_time = 0
     interceptions = 0
@@ -152,12 +189,10 @@ def simulate_day(config_name, day_idx, bn_model, seed=config.SEED):
         in_window = p["tw_start"] <= slot <= p["tw_end"]
         delay_prob = p_delay * (0.65 if config_name == "C2" else 1.0)
         delayed = rng.random() < (delay_prob * 0.45)
-
         if in_window and not delayed:
             on_time += 1
 
-        # rival_swarm raises interception probability slightly
-        swarm_boost = 0.08 if disruption == "rival_swarm" else 0.0
+        swarm_boost = 0.08 if "rival_swarm" in fired else 0.0
         intercept_prob = (0.18 if config_name == "C0" else (0.12 if config_name == "C1" else 0.08)) + swarm_boost
         if rng.random() < intercept_prob:
             interceptions += 1
@@ -170,12 +205,13 @@ def simulate_day(config_name, day_idx, bn_model, seed=config.SEED):
         "total_cost": round(total_cost, 2),
         "interceptions": interceptions,
         "rescheduled": rescheduled_count,
-        "disruption": disruption or "none",
+        "disruptions": fired,
+        "schedule_status": schedule_status,
     }
 
 
 def run_ablation_comparison(num_days=10):
-    """Compare C0, C1, and C2 across num_days simulated days with 95% CIs."""
+    """Compare C0, C1 and C2 over num_days simulated days, reporting mean and 95% CI."""
     df = simulate_risk_dataset(num_runs=2500, seed=config.SEED)
     bn_model = build_and_fit_bn(df)
 
@@ -186,6 +222,7 @@ def run_ablation_comparison(num_days=10):
     print(config.STAMP)
     print("=" * 94)
     print(f"TASK 4: CONFIGURATION COMPARISON (C0 vs C1 vs C2 over {num_days} simulated days)")
+    print(f"Slot-time budget: {SLOT_TIME_BUDGET}  |  Depot bays: {DEPOT_BAYS}  |  Strict instance")
     print("=" * 94)
     print(f"{'Config':<8} {'On-Time Rate (%)':>24} {'Total Route Cost':>24} {'Rival Interceptions':>24}")
     print("-" * 94)

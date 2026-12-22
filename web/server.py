@@ -3,6 +3,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import json
 import copy
+import time
 import signal
 import threading
 import mimetypes
@@ -28,10 +29,19 @@ from planners.informed.a_star_search import a_star
 from planners.informed.weighted_a_star import weighted_a_star
 from adversary.game_search import choose_agent_and_rival_moves
 from dispatcher.llm_dispatcher import LLMDispatcher
+from web.project_session import ProjectControlTowerSession, compute_lookahead_pv
+
+
+INTERACTIVE_SEARCH_DEPTH = 3
+DEFAULT_TIMER_SEC = 0.5
+
+
+def log(msg):
+    """Print a timestamped line to the command prompt."""
+    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
 def _json_default(obj):
-    """Convert NumPy arrays and scalar types into native Python JSON-serializable types."""
     if isinstance(obj, np.ndarray):
         return obj.tolist()
     if isinstance(obj, np.integer):
@@ -42,19 +52,19 @@ def _json_default(obj):
         return list(obj)
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
 
+
 def _safe_asset_path(rel):
-    """Map an /assets/ request to a file inside ASSETS_DIR; return None if it escapes that folder."""
     base = os.path.realpath(ASSETS_DIR)
     candidate = os.path.realpath(os.path.join(base, unquote(rel)))
     try:
         if os.path.commonpath([base, candidate]) != base:
             return None
-    except ValueError:  # different drive on Windows
+    except ValueError:
         return None
     return candidate
 
+
 def _load_tuned_weights():
-    """Use the Part C tuned weights from results_summary.json when present; otherwise the defaults."""
     path = os.path.join(ROOT_DIR, "results_summary.json")
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -62,8 +72,8 @@ def _load_tuned_weights():
     except (OSError, KeyError, ValueError):
         return dict(DEFAULT_EVAL_WEIGHTS)
 
+
 def _load_project_results():
-    """Load saved Task 1-4 JSON artifacts for the Control Tower dashboard panel."""
     out = {}
     for key, fname in (
         ("task1", "task1_results.json"),
@@ -82,9 +92,8 @@ def _load_project_results():
             out[key] = None
     return out
 
-class SimulationSession:
-    """Holds live simulation state, runtime config overrides, and active planner selection."""
 
+class SimulationSession:
     def __init__(self):
         default_eps = config.WEIGHTED_ASTAR_EPSILON
         rw_start, rw_end = int(config.RUSH_HOUR_WINDOW[0]), int(config.RUSH_HOUR_WINDOW[1])
@@ -113,9 +122,9 @@ class SimulationSession:
             "RUSH_HOUR_END": rw_end,
             "RUSH_HOUR_MULTIPLIER": round(road_mult, 2),
             "WEIGHTED_ASTAR_EPSILON": float(default_eps),
-            "ADVERSARY_SEARCH_DEPTH": int(config.ADVERSARY_SEARCH_DEPTH),
+            "ADVERSARY_SEARCH_DEPTH": INTERACTIVE_SEARCH_DEPTH,
             "LOCAL_GAME_WINDOW_RADIUS": int(config.LOCAL_GAME_WINDOW_RADIUS),
-            "TURN_TIME_LIMIT_SEC": 10.0,
+            "TURN_TIME_LIMIT_SEC": DEFAULT_TIMER_SEC,
             "STOPS": [[int(r), int(c)] for r, c in config.DELIVERY_STOPS],
             "TWIST_RIVAL": config.RIVAL_TWIST in config.TWISTS,
             "TWIST_RUSH": config.RUSH_TWIST in config.TWISTS,
@@ -124,16 +133,30 @@ class SimulationSession:
         self.overrides = copy.deepcopy(self._default_overrides)
         self.best_weights = _load_tuned_weights()
         self.algorithm = "astar_custom"
+
+        t0 = time.perf_counter()
+        log("Building environment...")
         self.env = GridWorldEnv(seed=self.overrides["SEED"])
+        log(f"Environment built in {(time.perf_counter() - t0) * 1000:.0f} ms")
+
+        t0 = time.perf_counter()
+        log("Creating dispatcher...")
         self.dispatcher = LLMDispatcher(env=self.env, use_live_api=True, request_delay_sec=2.1)
+        log(f"Dispatcher created in {(time.perf_counter() - t0) * 1000:.0f} ms")
+
         self.current_plan = None
         self.agent_trail = [self.env.agent_pos]
         self.rival_trail = [self.env.rival_pos]
         self.last_event_log = f"Initialized instance {config.INSTANCE_ID}."
+        self.last_lookahead = None
+
+        t0 = time.perf_counter()
+        log("Initial plan (bind closures)...")
         self.recompute_plan(bind_closures=True)
+        log(f"Initial plan done in {(time.perf_counter() - t0) * 1000:.0f} ms, "
+            f"nodes={self.current_plan.get('nodes_expanded')}, path_len={len(self.current_plan.get('path', []))}")
 
     def _twists_from_flags(self):
-        """Build config.TWISTS from the three UI twist flags."""
         twists = []
         if self.overrides["TWIST_RIVAL"]:
             twists.append(config.RIVAL_TWIST)
@@ -144,7 +167,6 @@ class SimulationSession:
         return twists
 
     def validate_stops(self, stops):
-        """Raise ValueError if the requested stops cannot be used on the current grid."""
         expected = len(self._orig_config_snapshot["DELIVERY_STOPS"])
         if len(stops) != expected:
             raise ValueError(f"The instance has {expected} delivery stops; viva changes move stops, they do not add or remove them.")
@@ -162,10 +184,6 @@ class SimulationSession:
             raise ValueError("At least one stop cannot be reached from the depot.")
 
     def apply_overrides(self, new_vals):
-        """
-        Update overrides and config. Returns True when the world must be rebuilt
-        (stop locations or twist flags changed).
-        """
         rebuild = False
         for k, v in new_vals.items():
             if k == "STOPS":
@@ -202,7 +220,6 @@ class SimulationSession:
         self.env.slip_prob = float(self.overrides["SLIP_PROBABILITY"])
         return rebuild
 
-
     def restore_defaults(self):
         for k, orig_val in self._orig_config_snapshot.items():
             if hasattr(config, k):
@@ -211,8 +228,8 @@ class SimulationSession:
         self.reset()
         self.last_event_log = f"Restored default parameters for instance {config.INSTANCE_ID}."
 
-    
     def reset(self, new_overrides=None):
+        log("Reset: rebuilding environment")
         if new_overrides:
             self.apply_overrides(new_overrides)
         self.env = GridWorldEnv(seed=int(self.overrides["SEED"]))
@@ -223,16 +240,8 @@ class SimulationSession:
         self.last_event_log = f"Reset environment with seed={self.overrides['SEED']}."
         self.recompute_plan(bind_closures=True)
 
-
-
     def _run_selected_planner(self):
-        """
-        Run active planner from current (agent_pos, t, remaining stops) with:
-          1. Strict closure & directional maintenance enforcement
-          2. Lookahead penalty for closures scheduled within 5 steps (known schedule)
-          3. Dynamic Rival Repulsion Field (scaled down 10x for smooth interactive paths)
-          4. Expansion budget for UCS/Greedy with automatic A* fallback (UI safety)
-        """
+        t0 = time.perf_counter()
         orig_neighbors = self.env.get_valid_neighbors
         remaining_stops = {
             s for s in self.env.stops if s not in self.env.delivered and s not in self.env.stolen
@@ -248,20 +257,14 @@ class SimulationSession:
                 for ev in self.env.closure_mgr.events
                 if 0 <= (ev["active_start"] - t) <= 5
             }
-
             for nxt, cost in orig_neighbors(pos, t):
                 if nxt != pos and nxt in self.dispatcher.toolkit.avoid_cells:
                     continue
-
                 adj_cost = cost * (
                     self.dispatcher.toolkit.rush_hour_boost if self.env.get_state()["rush_hour"] else 1.0
                 )
-
-                # 1. Lookahead penalty for closures scheduled within 5 steps (known schedule)
                 if nxt != pos and nxt in imminent_warning_cells:
                     adj_cost += 4.0 if imminent_warning_cells[nxt] == "closed" else 2.2
-
-                # 2. Rival evasion field
                 if nxt != pos and nxt not in remaining_stops and rival_dist_now <= window_rad:
                     d_rival = abs(nxt[0] - rival_pos[0]) + abs(nxt[1] - rival_pos[1])
                     if d_rival == 0:
@@ -272,9 +275,7 @@ class SimulationSession:
                         adj_cost += 2.4
                     elif d_rival == 3:
                         adj_cost += 1.0
-
                 res.append((nxt, adj_cost))
-            # No fallback wait: a trapped agent gets no successors, and the planner reports FAILED.
             return res
 
         def priority_custom_h(state, stops):
@@ -284,7 +285,6 @@ class SimulationSession:
                 idx = stops.index(p_stop)
                 if not (state[2] & (1 << idx)):
                     dist_p = abs(state[0] - p_stop[0]) + abs(state[1] - p_stop[1])
-                    # max() of admissible bounds stays admissible; 3 * dist is the true minimum cost to reach p
                     return max(base_h, dist_p * float(config.MIN_TERRAIN_COST))
             return base_h
 
@@ -306,7 +306,6 @@ class SimulationSession:
         finally:
             self.env.get_valid_neighbors = orig_neighbors
 
-        # Fallback to A* if UCS/Greedy hit budget or failed -> never leaves the agent stuck
         if res.get("status") in ("BUDGET_LIMIT", "FAILED") or not res.get("path"):
             fallback_label = f"{self.algorithm.upper()} (fallback A*)"
             self.env.get_valid_neighbors = constrained_neighbors
@@ -318,8 +317,10 @@ class SimulationSession:
             finally:
                 self.env.get_valid_neighbors = orig_neighbors
 
+        log(f"  planner [{self.algorithm}] {(time.perf_counter() - t0) * 1000:.0f} ms, "
+            f"status={res.get('status')}, nodes={res.get('nodes_expanded')}, path_len={len(res.get('path', []))}")
         return res
-    
+
     def recompute_plan(self, bind_closures=False):
         plan = self._run_selected_planner()
         if bind_closures and plan.get("path"):
@@ -328,20 +329,41 @@ class SimulationSession:
         self.current_plan = plan
         return plan
 
+    def _world_signature(self):
+        active = tuple(sorted(
+            (ev["cell"][0], ev["cell"][1], ev["mode"])
+            for ev in self.env.closure_mgr.events
+            if ev["active_start"] <= self.env.t < ev["active_end"]
+        ))
+        upcoming = tuple(sorted(
+            (ev["cell"][0], ev["cell"][1], ev["mode"])
+            for ev in self.env.closure_mgr.events
+            if 0 <= (ev["active_start"] - self.env.t) <= 5
+        ))
+        return (
+            active,
+            upcoming,
+            bool(self.env.get_state()["rush_hour"]),
+            tuple(self.env.rival_pos),
+            tuple(sorted(self.env.delivered)),
+            tuple(sorted(self.env.stolen)),
+        )
+
     def step(self):
-        """Advance simulation 1 step with live replanning around closures, maintenance, and rival."""
+        t_step = time.perf_counter()
         if len(self.env.delivered) + len(self.env.stolen) == len(self.env.stops):
             self.last_event_log = "Episode complete: all parcels resolved."
+            log("Step skipped: episode complete")
             return
 
-        # Recompute route at current t
-        prev_path = list(self.current_plan.get("path", [])) if self.current_plan else []
-        self.recompute_plan(bind_closures=False)
-        path = self.current_plan.get("path", [])
-        next_target = path[1] if len(path) >= 2 else self.env.agent_pos
+        if self.current_plan is None or len(self.current_plan.get("path", [])) < 2:
+            log("Step: no usable path, replanning")
+            self.recompute_plan(bind_closures=False)
+        signature_before = self._world_signature()
+        prev_path = list(self.current_plan.get("path", []))
+        next_target = prev_path[1] if len(prev_path) >= 2 else self.env.agent_pos
 
-        # Anti-oscillation guard
-        if len(self.agent_trail) >= 2 and next_target == self.agent_trail[-2] and len(path) >= 3:
+        if len(self.agent_trail) >= 2 and next_target == self.agent_trail[-2] and len(prev_path) >= 3:
             alt_moves = [
                 nxt
                 for nxt, _ in self.env.get_valid_neighbors(self.env.agent_pos, self.env.t)
@@ -358,12 +380,14 @@ class SimulationSession:
         )
         rival_next = None
         if rival_dist <= int(self.overrides["LOCAL_GAME_WINDOW_RADIUS"]):
+            t_game = time.perf_counter()
             tactical_a, rival_next = choose_agent_and_rival_moves(
                 self.env,
                 depth=int(self.overrides["ADVERSARY_SEARCH_DEPTH"]),
                 weights=self.best_weights,
             )
-            # Same engagement rule as adversary/match_simulator.run_episode
+            log(f"  rival game search (depth {self.overrides['ADVERSARY_SEARCH_DEPTH']}) "
+                f"{(time.perf_counter() - t_game) * 1000:.0f} ms")
             if rival_dist <= 4 and tactical_a != self.env.agent_pos:
                 if len(self.agent_trail) < 2 or tactical_a != self.agent_trail[-2]:
                     next_target = tactical_a
@@ -371,29 +395,23 @@ class SimulationSession:
         prev_delivered = len(self.env.delivered)
         prev_stolen = len(self.env.stolen)
 
-        prev_active_ids = {
-            id(ev) for ev in self.env.closure_mgr.events
-            if ev["active_start"] <= self.env.t < ev["active_end"]
-        }
-
         action = (next_target[0] - self.env.agent_pos[0], next_target[1] - self.env.agent_pos[1])
         _, info = self.env.step(action, rival_next_pos=rival_next)
 
         self.agent_trail.append(self.env.agent_pos)
         self.rival_trail.append(self.env.rival_pos)
 
-        new_active_ids = {
-            id(ev) for ev in self.env.closure_mgr.events
-            if ev["active_start"] <= self.env.t < ev["active_end"]
-        }
+        signature_after = self._world_signature()
         world_changed = (
             info.get("slipped", False)
             or info.get("stole_parcel", False)
             or len(self.env.delivered) > prev_delivered
             or len(self.env.stolen) > prev_stolen
-            or new_active_ids != prev_active_ids
+            or signature_after != signature_before
             or rival_dist <= int(self.overrides["LOCAL_GAME_WINDOW_RADIUS"])
         )
+        log(f"  world_changed={world_changed} slipped={info.get('slipped', False)} "
+            f"rival_dist={rival_dist} t={self.env.t}")
 
         if world_changed or len(prev_path) < 2:
             self.recompute_plan(bind_closures=False)
@@ -424,6 +442,7 @@ class SimulationSession:
         if len(events) == 1:
             events.append(f"Moved to {self.env.agent_pos} | Plan cost={new_cost}")
         self.last_event_log = " | ".join(events)
+        log(f"Step done in {(time.perf_counter() - t_step) * 1000:.0f} ms: {self.last_event_log}")
 
     def serialize(self):
         state = self.env.get_state()
@@ -451,6 +470,16 @@ class SimulationSession:
                 "steps_until": steps_until,
                 "steps_left": steps_left,
             })
+
+        try:
+            lookahead = compute_lookahead_pv(
+                self.env,
+                depth=max(2, min(6, int(self.overrides.get("ADVERSARY_SEARCH_DEPTH", 5)))),
+                weights=self.best_weights,
+            )
+            self.last_lookahead = lookahead
+        except Exception:
+            lookahead = self.last_lookahead
 
         return {
             "stamp": config.STAMP,
@@ -487,11 +516,21 @@ class SimulationSession:
             "rival_trail": [[int(p[0]), int(p[1])] for p in self.rival_trail[-40:]],
             "last_event_log": self.last_event_log,
             "overrides": self.overrides,
+            "lookahead": lookahead,
         }
 
 
+log("Starting server: building session (this can take a while)...")
+t_boot = time.perf_counter()
 SESSION = SimulationSession()
+log(f"Session ready in {(time.perf_counter() - t_boot) * 1000:.0f} ms")
 SESSION_LOCK = threading.Lock()
+
+t_proj = time.perf_counter()
+log("Building Project Control Tower session (4 vehicles, CSP, pgmpy BN)...")
+PROJECT_SESSION = ProjectControlTowerSession(best_weights=SESSION.best_weights)
+log(f"Project Control Tower ready in {(time.perf_counter() - t_proj) * 1000:.0f} ms")
+PROJECT_LOCK = threading.Lock()
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -527,15 +566,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path).path
+        log(f"GET {parsed}")
         if parsed == "/api/state":
             with SESSION_LOCK:
                 data = SESSION.serialize()
             self._send_json(data)
         elif parsed == "/api/project_results":
             self._send_json(_load_project_results())
+        elif parsed == "/api/project/state":
+            with PROJECT_LOCK:
+                data = PROJECT_SESSION.serialize()
+            self._send_json(data)
         elif parsed.startswith("/assets/"):
-            rel = parsed[len("/assets/"):]
-            safe_path = _safe_asset_path(rel)
+            safe_path = _safe_asset_path(parsed[len("/assets/"):])
             if safe_path is None:
                 self.send_error(403, "Forbidden")
             else:
@@ -546,11 +589,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._send_file(os.path.join(WEB_DIR, "style.css"))
         elif parsed == "/app.js":
             self._send_file(os.path.join(WEB_DIR, "app.js"))
+        elif parsed == "/project_app.js":
+            self._send_file(os.path.join(WEB_DIR, "project_app.js"))
         else:
             self.send_error(404, "Not found")
 
     def do_POST(self):
         parsed = urlparse(self.path).path
+        log(f"POST {parsed}")
         length = int(self.headers.get("Content-Length", 0))
         try:
             body = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
@@ -562,8 +608,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._handle_dispatch(body)
             return
 
+        if parsed.startswith("/api/project/"):
+            self._handle_project_post(parsed, body)
+            return
+
         try:
             with SESSION_LOCK:
+                t0 = time.perf_counter()
                 if parsed == "/api/plan":
                     overrides = body.get("overrides", {})
                     if "algorithm" in body:
@@ -606,26 +657,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                 else:
                     self.send_error(404, "Not found")
+                log(f"POST {parsed} handled in {(time.perf_counter() - t0) * 1000:.0f} ms")
         except ValueError as exc:
+            log(f"POST {parsed} rejected: {exc}")
             self._send_json({"error": str(exc)}, status=400)
 
     def _handle_dispatch(self, body):
-        """Run the ReAct dispatcher on a snapshot so the Groq calls do not block the UI."""
         instruction = str(body.get("instruction", "")).strip()
+        log(f"Dispatch request: {instruction!r}")
+        t0 = time.perf_counter()
 
-        # 1. Snapshot the world and constraints under the lock (fast).
         with SESSION_LOCK:
             env_copy = copy.deepcopy(SESSION.env)
-            env_copy.__dict__.pop("get_valid_neighbors", None)  # drop any stale bound-method override
+            env_copy.__dict__.pop("get_valid_neighbors", None)
             worker = LLMDispatcher(env=env_copy, use_live_api=True, request_delay_sec=2.1)
             worker.toolkit.avoid_cells = set(SESSION.dispatcher.toolkit.avoid_cells)
             worker.toolkit.priority_stop = SESSION.dispatcher.toolkit.priority_stop
             worker.toolkit.rush_hour_boost = SESSION.dispatcher.toolkit.rush_hour_boost
 
-        # 2. Slow Groq / ReAct loop runs WITHOUT the lock.
         disp_res = worker.dispatch(instruction, reset_before=False)
+        log(f"Dispatch finished in {(time.perf_counter() - t0) * 1000:.0f} ms, status={disp_res.get('status')}")
 
-        # 3. Apply the resulting constraints back to the live session (fast).
         with SESSION_LOCK:
             SESSION.dispatcher.toolkit.avoid_cells = set(worker.toolkit.avoid_cells)
             SESSION.dispatcher.toolkit.priority_stop = worker.toolkit.priority_stop
@@ -637,47 +689,76 @@ class DashboardHandler(BaseHTTPRequestHandler):
         payload["dispatch_result"] = disp_res
         self._send_json(payload)
 
+    def _handle_project_post(self, parsed, body):
+        t0 = time.perf_counter()
+        try:
+            if parsed == "/api/project/dispatch":
+                instruction = str(body.get("instruction", "")).strip()
+                with PROJECT_LOCK:
+                    res = PROJECT_SESSION.dispatch(instruction)
+                    payload = PROJECT_SESSION.serialize()
+                payload["dispatch_result"] = res
+                self._send_json(payload)
+                return
+
+            with PROJECT_LOCK:
+                if parsed == "/api/project/step":
+                    PROJECT_SESSION.step_slot()
+                elif parsed == "/api/project/reschedule":
+                    if "params" in body:
+                        PROJECT_SESSION.apply_params(body["params"])
+                    PROJECT_SESSION._update_risk()
+                    PROJECT_SESSION._solve_schedule(seed_offset=PROJECT_SESSION.slot + 3)
+                    PROJECT_SESSION._rebuild_vehicle_states()
+                    PROJECT_SESSION._update_lookahead()
+                    PROJECT_SESSION._log(
+                        f"Rescheduled ({PROJECT_SESSION.solver_meta['method']}): "
+                        f"{PROJECT_SESSION.solver_meta['status']} in {PROJECT_SESSION.solver_meta['runtime_ms']} ms"
+                    )
+                elif parsed == "/api/project/weather":
+                    PROJECT_SESSION.update_weather(body)
+                elif parsed == "/api/project/trigger_disruption":
+                    PROJECT_SESSION.trigger_disruption(str(body.get("type", "")))
+                elif parsed == "/api/project/reset":
+                    PROJECT_SESSION.reset(body.get("params"))
+                elif parsed == "/api/project/restore_defaults":
+                    PROJECT_SESSION.restore_defaults()
+                else:
+                    self.send_error(404, "Not found")
+                    return
+                payload = PROJECT_SESSION.serialize()
+            log(f"POST {parsed} handled in {(time.perf_counter() - t0) * 1000:.0f} ms")
+            self._send_json(payload)
+        except ValueError as exc:
+            log(f"POST {parsed} rejected: {exc}")
+            self._send_json({"error": str(exc)}, status=400)
+
 
 def run_server(port=8000):
-    print(config.STAMP)
-    print(f"Starting Autonomous GridWorld Web Dashboard at http://127.0.0.1:{port}")
-    print("Press Ctrl+C to stop.")
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", port),
-        DashboardHandler
-    )
-
-    # Allow the server to stop without waiting indefinitely
+    print(config.STAMP, flush=True)
+    log(f"Starting Autonomous GridWorld Web Dashboard at http://127.0.0.1:{port}")
+    log("Press Ctrl+C to stop.")
+    server = ThreadingHTTPServer(("127.0.0.1", port), DashboardHandler)
     server.daemon_threads = True
-    server.block_on_close = False
 
     stop_event = threading.Event()
 
     def handle_shutdown(signum, frame):
         if not stop_event.is_set():
-            print("\nCtrl+C detected! Shutting down server...")
+            log("Ctrl+C detected! Shutting down server...")
             stop_event.set()
+            threading.Thread(target=server.shutdown, daemon=True).start()
 
-            # shutdown() must run from a thread other than
-            # the one executing serve_forever().
-            threading.Thread(
-                target=server.shutdown,
-                daemon=True
-            ).start()
-
-    # Register Ctrl+C handler
     signal.signal(signal.SIGINT, handle_shutdown)
 
     try:
         server.serve_forever(poll_interval=0.2)
-
     except KeyboardInterrupt:
         handle_shutdown(signal.SIGINT, None)
-
     finally:
-        print("\nClosing server...")
+        log("Closing server...")
         server.server_close()
-        print("Server stopped successfully.")
+        log("Server stopped successfully.")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
     "num_slots": 12,
     "depot_bays": 1,
     "num_parcels": 58,
-    "slot_time_budget": 24.0
+    "slot_time_budget": 45.0
   },
   "stress_config": {
     "name": "stress_test",
@@ -17,40 +17,119 @@
     "num_slots": 12,
     "depot_bays": 1,
     "num_parcels": 122,
-    "slot_time_budget": 24.0
+    "slot_time_budget": 45.0
+  },
+  "relaxed_bays": 2,
+  "max_nodes": 10000,
+  "mc_steps": 3000,
+  "feasibility": {
+    "daily": {
+      "instance": "daily",
+      "depot_bays": 1,
+      "empty_domain_parcels": [],
+      "bay_bound_parcels": 96,
+      "bay_ok": true
+    },
+    "stress_test": {
+      "instance": "stress_test",
+      "depot_bays": 1,
+      "empty_domain_parcels": [],
+      "bay_bound_parcels": 96,
+      "bay_ok": false
+    },
+    "daily_bays2": {
+      "instance": "daily_bays2",
+      "depot_bays": 2,
+      "empty_domain_parcels": [],
+      "bay_bound_parcels": 192,
+      "bay_ok": true
+    },
+    "stress_test_bays2": {
+      "instance": "stress_test_bays2",
+      "depot_bays": 2,
+      "empty_domain_parcels": [],
+      "bay_bound_parcels": 192,
+      "bay_ok": true
+    }
   },
   "results": [
     {
-      "method": "Backtracking+MRV+FC",
+      "method": "Backtracking+Matching",
       "instance": "daily",
-      "solved": false,
-      "conflicts": -1,
-      "assignments_tried": 20012,
-      "runtime_ms": 52282.019
+      "solved": true,
+      "status": "solved",
+      "conflicts": 0,
+      "assignments_tried": 16,
+      "runtime_ms": 5.164,
+      "leaves_checked": 1,
+      "leaves_rejected_exact": 0
     },
     {
       "method": "Min-Conflicts",
       "instance": "daily",
       "solved": false,
-      "conflicts": 646,
-      "assignments_tried": 10003,
-      "runtime_ms": 2052.857
+      "status": "step_limit",
+      "conflicts": 89,
+      "assignments_tried": 30100,
+      "runtime_ms": 6338.508
     },
     {
-      "method": "Backtracking+MRV+FC",
+      "method": "Backtracking+Matching",
       "instance": "stress_test",
       "solved": false,
+      "status": "infeasible_by_bay_limit",
       "conflicts": -1,
-      "assignments_tried": 20017,
-      "runtime_ms": 231844.0
+      "assignments_tried": 0,
+      "runtime_ms": 0.009
     },
     {
       "method": "Min-Conflicts",
       "instance": "stress_test",
       "solved": false,
-      "conflicts": 4040,
-      "assignments_tried": 15764,
-      "runtime_ms": 13151.957
+      "status": "infeasible_by_bay_limit",
+      "conflicts": -1,
+      "assignments_tried": 0,
+      "runtime_ms": 0.0
+    },
+    {
+      "method": "Backtracking+Matching",
+      "instance": "daily_bays2",
+      "solved": false,
+      "status": "budget_exhausted",
+      "conflicts": -1,
+      "assignments_tried": 10011,
+      "runtime_ms": 16749.584,
+      "leaves_checked": 8730,
+      "leaves_rejected_exact": 8730
+    },
+    {
+      "method": "Min-Conflicts",
+      "instance": "daily_bays2",
+      "solved": true,
+      "status": "solved",
+      "conflicts": 0,
+      "assignments_tried": 7216,
+      "runtime_ms": 1440.625
+    },
+    {
+      "method": "Backtracking+Matching",
+      "instance": "stress_test_bays2",
+      "solved": false,
+      "status": "budget_exhausted",
+      "conflicts": -1,
+      "assignments_tried": 10011,
+      "runtime_ms": 45624.205,
+      "leaves_checked": 8643,
+      "leaves_rejected_exact": 4981
+    },
+    {
+      "method": "Min-Conflicts",
+      "instance": "stress_test_bays2",
+      "solved": false,
+      "status": "step_limit",
+      "conflicts": 356,
+      "assignments_tried": 31397,
+      "runtime_ms": 23595.959
     }
   ]
 }

@@ -12,7 +12,13 @@ OUT_JSON = os.path.join(config.ROOT_DIR, "task2_results.json")
 
 
 def plot_csp_comparison(results):
-    instances = ["daily", "stress_test"]
+    instances = ["daily", "stress_test", "daily_bays2", "stress_test_bays2"]
+    labels = [
+        "Daily\n(58, 1 bay)",
+        "Stress\n(122, 1 bay)",
+        "Daily\n(58, 2 bays)",
+        "Stress\n(122, 2 bays)",
+    ]
     bt_assign = [next(r["assignments_tried"] for r in results if r["instance"] == inst and "Backtracking" in r["method"]) for inst in instances]
     mc_assign = [next(r["assignments_tried"] for r in results if r["instance"] == inst and "Min-Conflicts" in r["method"]) for inst in instances]
 
@@ -22,21 +28,21 @@ def plot_csp_comparison(results):
     x = np.arange(len(instances))
     w = 0.35
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.5))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.6))
 
-    ax1.bar(x - w / 2, bt_assign, w, label="Backtracking + MRV + FC", color="#0275d8")
+    ax1.bar(x - w / 2, bt_assign, w, label="Backtracking + Matching", color="#0275d8")
     ax1.bar(x + w / 2, mc_assign, w, label="Min-Conflicts", color="#5cb85c")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(["Daily (58 parcels)", "Stress Test (122 parcels)"])
-    ax1.set_ylabel("Assignments Tried")
+    ax1.set_xticklabels(labels, fontsize=8.5)
+    ax1.set_ylabel("Assignments / Steps Tried")
     ax1.set_title("Assignments Tried")
     ax1.legend(fontsize=8)
     ax1.grid(axis="y", linestyle="--", alpha=0.5)
 
-    ax2.bar(x - w / 2, bt_time, w, label="Backtracking + MRV + FC", color="#0275d8")
+    ax2.bar(x - w / 2, bt_time, w, label="Backtracking + Matching", color="#0275d8")
     ax2.bar(x + w / 2, mc_time, w, label="Min-Conflicts", color="#5cb85c")
     ax2.set_xticks(x)
-    ax2.set_xticklabels(["Daily (58 parcels)", "Stress Test (122 parcels)"])
+    ax2.set_xticklabels(labels, fontsize=8.5)
     ax2.set_ylabel("Runtime (ms)")
     ax2.set_title("Runtime Comparison")
     ax2.legend(fontsize=8)

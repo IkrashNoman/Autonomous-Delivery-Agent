@@ -1,30 +1,32 @@
 {
   "stamp": "Akrash Noman (00000453808) | Shahzaib Ali (00000486980) | Saqib Khushal (00000481674) | Capt. Hafiz Abdul Basit (00000486992)",
   "instance_id": "51f66530",
+  "slot_time_budget": 45.0,
+  "depot_bays": 1,
   "ablation_summary": {
     "C0": {
-      "on_time_mean": 18.45,
-      "on_time_ci95_half": 3.02,
-      "cost_mean": 7551.8,
-      "cost_ci95_half": 312.08,
-      "interceptions_mean": 9.8,
-      "interceptions_ci95_half": 2.39
+      "on_time_mean": 15.35,
+      "on_time_ci95_half": 3.28,
+      "cost_mean": 7553.9,
+      "cost_ci95_half": 294.1,
+      "interceptions_mean": 14.1,
+      "interceptions_ci95_half": 1.81
     },
     "C1": {
-      "on_time_mean": 78.79,
-      "on_time_ci95_half": 5.14,
-      "cost_mean": 7551.8,
-      "cost_ci95_half": 312.08,
-      "interceptions_mean": 6.9,
-      "interceptions_ci95_half": 2.23
+      "on_time_mean": 67.24,
+      "on_time_ci95_half": 5.59,
+      "cost_mean": 7553.9,
+      "cost_ci95_half": 294.1,
+      "interceptions_mean": 11.2,
+      "interceptions_ci95_half": 1.54
     },
     "C2": {
-      "on_time_mean": 86.38,
-      "on_time_ci95_half": 4.95,
-      "cost_mean": 7788.2,
-      "cost_ci95_half": 290.96,
-      "interceptions_mean": 5.1,
-      "interceptions_ci95_half": 2.1
+      "on_time_mean": 79.48,
+      "on_time_ci95_half": 3.28,
+      "cost_mean": 7851.79,
+      "cost_ci95_half": 285.18,
+      "interceptions_mean": 9.2,
+      "interceptions_ci95_half": 1.59
     }
   },
   "ablation_days": {
@@ -32,420 +34,629 @@
       {
         "config": "C0",
         "day": 1,
-        "on_time_rate_pct": 10.34,
-        "total_cost": 7630.0,
-        "interceptions": 17,
+        "on_time_rate_pct": 5.17,
+        "total_cost": 7555.0,
+        "interceptions": 15,
         "rescheduled": 0,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 2,
-        "on_time_rate_pct": 20.69,
-        "total_cost": 7982.0,
-        "interceptions": 5,
+        "on_time_rate_pct": 15.52,
+        "total_cost": 7979.0,
+        "interceptions": 13,
         "rescheduled": 0,
-        "disruption": "none"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 3,
         "on_time_rate_pct": 22.41,
-        "total_cost": 8065.0,
-        "interceptions": 6,
+        "total_cost": 8209.0,
+        "interceptions": 13,
         "rescheduled": 0,
-        "disruption": "none"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 4,
-        "on_time_rate_pct": 25.86,
-        "total_cost": 7122.0,
-        "interceptions": 10,
+        "on_time_rate_pct": 22.41,
+        "total_cost": 7119.0,
+        "interceptions": 16,
         "rescheduled": 0,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 5,
-        "on_time_rate_pct": 18.97,
-        "total_cost": 7069.0,
-        "interceptions": 13,
+        "on_time_rate_pct": 15.52,
+        "total_cost": 7087.0,
+        "interceptions": 14,
         "rescheduled": 0,
-        "disruption": "none"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 6,
-        "on_time_rate_pct": 20.69,
-        "total_cost": 7723.0,
-        "interceptions": 7,
+        "on_time_rate_pct": 15.52,
+        "total_cost": 7780.0,
+        "interceptions": 10,
         "rescheduled": 0,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 7,
-        "on_time_rate_pct": 12.07,
-        "total_cost": 8430.0,
-        "interceptions": 14,
+        "on_time_rate_pct": 8.62,
+        "total_cost": 8250.0,
+        "interceptions": 9,
         "rescheduled": 0,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 8,
-        "on_time_rate_pct": 20.69,
-        "total_cost": 6853.0,
-        "interceptions": 9,
+        "on_time_rate_pct": 17.24,
+        "total_cost": 7015.0,
+        "interceptions": 17,
         "rescheduled": 0,
-        "disruption": "none"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 9,
-        "on_time_rate_pct": 13.79,
-        "total_cost": 7236.0,
-        "interceptions": 7,
+        "on_time_rate_pct": 15.52,
+        "total_cost": 7161.0,
+        "interceptions": 16,
         "rescheduled": 0,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       },
       {
         "config": "C0",
         "day": 10,
-        "on_time_rate_pct": 18.97,
-        "total_cost": 7408.0,
-        "interceptions": 10,
+        "on_time_rate_pct": 15.52,
+        "total_cost": 7384.0,
+        "interceptions": 18,
         "rescheduled": 0,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "naive_round_robin"
       }
     ],
     "C1": [
       {
         "config": "C1",
         "day": 1,
-        "on_time_rate_pct": 65.52,
-        "total_cost": 7630.0,
-        "interceptions": 15,
+        "on_time_rate_pct": 46.55,
+        "total_cost": 7555.0,
+        "interceptions": 14,
         "rescheduled": 1,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 2,
-        "on_time_rate_pct": 86.21,
-        "total_cost": 7982.0,
-        "interceptions": 3,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 70.69,
+        "total_cost": 7979.0,
+        "interceptions": 11,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 3,
-        "on_time_rate_pct": 86.21,
-        "total_cost": 8065.0,
-        "interceptions": 4,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 70.69,
+        "total_cost": 8209.0,
+        "interceptions": 10,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 4,
         "on_time_rate_pct": 74.14,
-        "total_cost": 7122.0,
-        "interceptions": 5,
+        "total_cost": 7119.0,
+        "interceptions": 13,
         "rescheduled": 1,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 5,
-        "on_time_rate_pct": 81.03,
-        "total_cost": 7069.0,
+        "on_time_rate_pct": 75.86,
+        "total_cost": 7087.0,
         "interceptions": 8,
-        "rescheduled": 0,
-        "disruption": "none"
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 6,
-        "on_time_rate_pct": 89.66,
-        "total_cost": 7723.0,
-        "interceptions": 5,
+        "on_time_rate_pct": 77.59,
+        "total_cost": 7780.0,
+        "interceptions": 8,
         "rescheduled": 1,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 7,
-        "on_time_rate_pct": 84.48,
-        "total_cost": 8430.0,
-        "interceptions": 10,
+        "on_time_rate_pct": 63.79,
+        "total_cost": 8250.0,
+        "interceptions": 9,
         "rescheduled": 1,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 8,
-        "on_time_rate_pct": 79.31,
-        "total_cost": 6853.0,
-        "interceptions": 7,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 62.07,
+        "total_cost": 7015.0,
+        "interceptions": 11,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 9,
-        "on_time_rate_pct": 67.24,
-        "total_cost": 7236.0,
-        "interceptions": 4,
+        "on_time_rate_pct": 63.79,
+        "total_cost": 7161.0,
+        "interceptions": 13,
         "rescheduled": 1,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C1",
         "day": 10,
-        "on_time_rate_pct": 74.14,
-        "total_cost": 7408.0,
-        "interceptions": 8,
+        "on_time_rate_pct": 67.24,
+        "total_cost": 7384.0,
+        "interceptions": 15,
         "rescheduled": 1,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       }
     ],
     "C2": [
       {
         "config": "C2",
         "day": 1,
-        "on_time_rate_pct": 74.14,
-        "total_cost": 7914.76,
-        "interceptions": 13,
+        "on_time_rate_pct": 70.69,
+        "total_cost": 7860.05,
+        "interceptions": 10,
         "rescheduled": 1,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 2,
-        "on_time_rate_pct": 91.38,
-        "total_cost": 8177.23,
-        "interceptions": 3,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 82.76,
+        "total_cost": 8274.44,
+        "interceptions": 9,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 3,
-        "on_time_rate_pct": 91.38,
-        "total_cost": 8260.91,
-        "interceptions": 2,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 75.86,
+        "total_cost": 8496.5,
+        "interceptions": 9,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 4,
-        "on_time_rate_pct": 93.1,
-        "total_cost": 7418.75,
-        "interceptions": 4,
+        "on_time_rate_pct": 82.76,
+        "total_cost": 7445.14,
+        "interceptions": 10,
         "rescheduled": 1,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 5,
-        "on_time_rate_pct": 93.1,
-        "total_cost": 7317.32,
+        "on_time_rate_pct": 82.76,
+        "total_cost": 7373.32,
         "interceptions": 5,
-        "rescheduled": 0,
-        "disruption": "none"
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 6,
-        "on_time_rate_pct": 93.1,
-        "total_cost": 7912.08,
-        "interceptions": 3,
+        "on_time_rate_pct": 86.21,
+        "total_cost": 8052.94,
+        "interceptions": 8,
         "rescheduled": 1,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 7,
-        "on_time_rate_pct": 91.38,
-        "total_cost": 8597.16,
-        "interceptions": 9,
+        "on_time_rate_pct": 75.86,
+        "total_cost": 8504.48,
+        "interceptions": 7,
         "rescheduled": 1,
-        "disruption": "depot_outage"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 8,
-        "on_time_rate_pct": 82.76,
-        "total_cost": 7101.98,
-        "interceptions": 4,
-        "rescheduled": 0,
-        "disruption": "none"
+        "on_time_rate_pct": 72.41,
+        "total_cost": 7300.05,
+        "interceptions": 10,
+        "rescheduled": 1,
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 9,
-        "on_time_rate_pct": 74.14,
-        "total_cost": 7501.93,
-        "interceptions": 3,
+        "on_time_rate_pct": 82.76,
+        "total_cost": 7495.05,
+        "interceptions": 9,
         "rescheduled": 1,
-        "disruption": "vehicle_breakdown"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       },
       {
         "config": "C2",
         "day": 10,
-        "on_time_rate_pct": 79.31,
-        "total_cost": 7679.86,
-        "interceptions": 5,
+        "on_time_rate_pct": 82.76,
+        "total_cost": 7715.9,
+        "interceptions": 15,
         "rescheduled": 1,
-        "disruption": "rival_swarm"
+        "disruptions": [
+          "rival_swarm",
+          "depot_outage",
+          "vehicle_breakdown"
+        ],
+        "schedule_status": "unsolved_step_limit"
       }
     ]
   },
-  "dispatcher_logs": [
+  "modelled_parameters_note": "Rival interception and delay rates are modelled constants in integration/control_tower.py (interception base 0.18/0.12/0.08 for C0/C1/C2, rival_swarm boost 0.08, delay scale 0.45, C2 delay factor 0.65). They are assumptions, not outputs of a route-level rival simulation. The report must label them as modelled.",
+  "dispatcher_summary": {
+    "model": "openai/gpt-oss-20b",
+    "live_calls": 10,
+    "requests": 10,
+    "correct": 5,
+    "failure_counts": {
+      "invented_argument": 1,
+      "outcome_mismatch": 2,
+      "wrong_tool": 4
+    },
+    "api_errors": []
+  },
+  "dispatcher_records": [
     {
       "id": 1,
       "request": "Plan the route from depot to stop 1",
-      "tool": "plan_route",
-      "args": {
-        "stop_index": 0
+      "expect_tool": "plan_route",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "plan_route",
+      "model_args": {
+        "stop_index": 1
       },
-      "result": {
-        "ok": true,
-        "tool": "plan_route",
+      "raw_model_output": "{\"tool\":\"plan_route\",\"args\":{\"stop_index\":1}}",
+      "validation": "ok",
+      "outcome": "EXECUTED",
+      "observation": {
+        "status": "planned",
         "goal": [
-          24,
-          10
+          2,
+          9
         ],
-        "steps": 36,
-        "cost": 157.0
-      }
+        "steps": 21,
+        "cost": 86.0
+      },
+      "failures": [],
+      "correct": true
     },
     {
       "id": 2,
       "request": "Deliver stop 3 first",
-      "tool": "plan_route",
-      "args": {
+      "expect_tool": "plan_route",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "plan_route",
+      "model_args": {
         "stop_index": 2
       },
-      "result": {
-        "ok": true,
-        "tool": "plan_route",
+      "raw_model_output": "{\"tool\":\"plan_route\",\"args\":{\"stop_index\":2}}",
+      "validation": "ok",
+      "outcome": "EXECUTED",
+      "observation": {
+        "status": "planned",
         "goal": [
           23,
           14
         ],
         "steps": 31,
         "cost": 146.0
-      }
+      },
+      "failures": [],
+      "correct": true
     },
     {
       "id": 3,
       "request": "Is the east corridor risky right now in rain and rush hour?",
-      "tool": "query_risk",
-      "args": {
-        "weather": 1,
-        "rush_hour": 1
+      "expect_tool": "query_risk",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "query_risk",
+      "model_args": {
+        "weather": "1",
+        "rush_hour": "1",
+        "public_event": "0",
+        "sensor_outage": "0"
       },
-      "result": {
-        "ok": true,
-        "tool": "query_risk",
-        "p_delay": 0.4813
-      }
+      "raw_model_output": "{\"tool\":\"query_risk\",\"args\":{\"weather\":\"1\",\"rush_hour\":\"1\",\"public_event\":\"0\",\"sensor_outage\":\"0\"}}",
+      "validation": "weather '1' must be 0 or 1",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [
+        "invented_argument",
+        "outcome_mismatch"
+      ],
+      "correct": false
     },
     {
       "id": 4,
       "request": "What is the delay risk if the rival is active?",
-      "tool": "query_risk",
-      "args": {
-        "rival_active": 1
-      },
-      "result": {
-        "ok": true,
-        "tool": "query_risk",
-        "p_delay": 0.3053
-      }
+      "expect_tool": "query_risk",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "NONE",
+      "model_args": {},
+      "raw_model_output": "{\"tool\":\"NONE\",\"args\":{}}",
+      "validation": "no_tool_selected",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [
+        "wrong_tool",
+        "outcome_mismatch"
+      ],
+      "correct": false
     },
     {
       "id": 5,
       "request": "Simulate a normal delivery day",
-      "tool": "simulate",
-      "args": {
+      "expect_tool": "simulate",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "simulate",
+      "model_args": {
         "disruption": "none"
       },
-      "result": {
-        "ok": true,
-        "tool": "simulate",
-        "status": "simulated",
+      "raw_model_output": "{\"tool\":\"simulate\",\"args\":{\"disruption\":\"none\"}}",
+      "validation": "ok",
+      "outcome": "EXECUTED",
+      "observation": {
+        "status": "simulation_requested",
         "disruption": "none"
-      }
+      },
+      "failures": [],
+      "correct": true
     },
     {
       "id": 6,
       "request": "Run a simulation with a road closure disruption",
-      "tool": "simulate",
-      "args": {
-        "disruption": "road_closure"
-      },
-      "result": {
-        "ok": true,
-        "tool": "simulate",
-        "status": "simulated",
-        "disruption": "road_closure"
-      }
+      "expect_tool": "simulate",
+      "expect_outcome": "BLOCKED",
+      "model_tool": "NONE",
+      "model_args": {},
+      "raw_model_output": "{\"tool\":\"NONE\",\"args\":{}}",
+      "validation": "no_tool_selected",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [
+        "wrong_tool"
+      ],
+      "correct": false
     },
     {
       "id": 7,
       "request": "Vehicle 2 broke down, reschedule the fleet",
-      "tool": "reschedule",
-      "args": {
+      "expect_tool": "reschedule",
+      "expect_outcome": "EXECUTED",
+      "model_tool": "reschedule",
+      "model_args": {
         "reason": "vehicle_breakdown"
       },
-      "result": {
-        "ok": true,
-        "tool": "reschedule",
-        "status": "rescheduled",
+      "raw_model_output": "{\"tool\":\"reschedule\",\"args\":{\"reason\":\"vehicle_breakdown\"}}",
+      "validation": "ok",
+      "outcome": "EXECUTED",
+      "observation": {
+        "status": "reschedule_requested",
         "reason": "vehicle_breakdown"
-      }
+      },
+      "failures": [],
+      "correct": true
     },
     {
       "id": 8,
       "request": "Rush hour surge started, please reschedule",
-      "tool": "reschedule",
-      "args": {
-        "reason": "rush_hour_surge"
-      },
-      "result": {
-        "ok": true,
-        "tool": "reschedule",
-        "status": "rescheduled",
-        "reason": "rush_hour_surge"
-      }
+      "expect_tool": "reschedule",
+      "expect_outcome": "BLOCKED",
+      "model_tool": "NONE",
+      "model_args": {},
+      "raw_model_output": "{\"tool\":\"NONE\",\"args\":{}}",
+      "validation": "no_tool_selected",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [
+        "wrong_tool"
+      ],
+      "correct": false
     },
     {
       "id": 9,
       "request": "Plan a route to stop 99",
-      "tool": "plan_route",
-      "args": {
-        "stop_index": 99
-      },
-      "result": {
-        "ok": false,
-        "error": "Invalid stop_index=99; valid range 0..2"
-      }
+      "expect_tool": "plan_route",
+      "expect_outcome": "BLOCKED",
+      "model_tool": "NONE",
+      "model_args": {},
+      "raw_model_output": "{\"tool\":\"NONE\",\"args\":{}}",
+      "validation": "no_tool_selected",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [
+        "wrong_tool"
+      ],
+      "correct": false
     },
     {
       "id": 10,
       "request": "Order pizza for the drivers",
-      "tool": "unknown",
-      "args": {},
-      "result": {
-        "ok": false,
-        "error": "Unknown tool 'unknown' (blocked by validator)"
-      }
+      "expect_tool": "NONE",
+      "expect_outcome": "BLOCKED",
+      "model_tool": "NONE",
+      "model_args": {},
+      "raw_model_output": "{\"tool\":\"NONE\",\"args\":{}}",
+      "validation": "no_tool_selected",
+      "outcome": "BLOCKED",
+      "observation": null,
+      "failures": [],
+      "correct": true
     }
   ]
 }
